@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500" role="img" aria-label="Brake Systems category artwork">
+  <defs>
+    <linearGradient id="cg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#144333"/>
+      <stop offset="1" stop-color="#0f3327"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#cg)"/>
+  <g opacity="0.12" stroke="#e9c46c" stroke-width="2">
+    <path d="M-100 500 L400 0 M50 500 L550 0 M200 500 L700 0 M350 500 L850 0"/>
+  </g>
+  <g transform="translate(400,230)" opacity="0.95"><g fill="none" stroke="#e9c46c" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"><circle cx="0" cy="0" r="90"/><circle cx="0" cy="0" r="40"/><path d="M0 -90 v-24 M0 90 v24 M-90 0 h-24 M90 0 h24"/><path d="M70 -70 l30 -30"/><rect x="60" y="-40" width="60" height="90" rx="14"/></g></g>
+  <text x="48" y="452" font-family="Segoe UI, Arial, sans-serif" font-size="34" font-weight="800" fill="#f4efe4">Brake Systems</text>
+</svg>

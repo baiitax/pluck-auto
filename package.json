@@ -1,0 +1,45 @@
+{
+  "name": "pluck-automobile",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Pluck Automobile — premium Nigerian automotive spare-parts storefront (Phase 01)",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test:e2e": "node scripts/e2e.mjs",
+    "test:visual": "node scripts/qa-screenshots.mjs",
+    "images:brand": "node scripts/derive-brand.mjs",
+    "images:placeholders": "node scripts/generate-svg-assets.mjs",
+    "images:watermark": "node scripts/watermark.mjs",
+    "db:types": "echo 'No Supabase credentials configured yet — see supabase/migrations'"
+  },
+  "dependencies": {
+    "@hookform/resolvers": "^5.0.1",
+    "@supabase/supabase-js": "^2.49.4",
+    "clsx": "^2.1.1",
+    "framer-motion": "^12.9.2",
+    "lucide-react": "^0.503.0",
+    "next": "^15.5.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "react-hook-form": "^7.56.4",
+    "tailwind-merge": "^3.2.0",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@eslint/eslintrc": "^3.3.1",
+    "@tailwindcss/postcss": "^4.1.4",
+    "@types/node": "^22.14.1",
+    "@types/react": "^19.1.2",
+    "@types/react-dom": "^19.1.2",
+    "eslint": "^9.25.0",
+    "eslint-config-next": "^15.5.0",
+    "playwright": "^1.66.0",
+    "sharp": "^0.34.1",
+    "tailwindcss": "^4.1.4",
+    "typescript": "^5.8.3"
+  }
+}

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="800" viewBox="0 0 800 800" role="img" aria-label="Product image pending — placeholder artwork">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fbfaf7"/>
+      <stop offset="1" stop-color="#f7f5f0"/>
+    </linearGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#dcd7cc" stroke-width="1" opacity="0.45"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="800" fill="url(#bg)"/>
+  <rect width="800" height="800" fill="url(#grid)"/>
+  <g opacity="0.9">
+  <circle cx="400" cy="340" r="140" fill="none" stroke="#144333" stroke-width="24"/>
+  <circle cx="400" cy="340" r="70" fill="none" stroke="#d4952a" stroke-width="14"/>
+  <path d="M400 160 v-40 M400 520 v40 M220 340 h-40 M580 340 h40" stroke="#144333" stroke-width="14" stroke-linecap="round"/>
+  <rect x="600" y="270" width="140" height="140" rx="20" fill="none" stroke="#144333" stroke-width="16"/>
+</g>
+  <rect x="48" y="656" width="704" height="88" rx="10" fill="#ffffff" stroke="#dcd7cc"/>
+  <text x="72" y="692" font-family="Segoe UI, Arial, sans-serif" font-size="29" font-weight="700" fill="#0f3327">Product image pending</text>
+  <text x="72" y="720" font-family="Segoe UI, Arial, sans-serif" font-size="18" fill="#6b6b75">No verified photograph for this record yet</text>
+  <g>
+    <rect x="480" y="40" width="272" height="48" rx="24" fill="#144333" opacity="0.92"/>
+    <text x="616" y="72" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" letter-spacing="1.5" fill="#e9c46c">IMAGE PENDING VERIFICATION</text>
+  </g>
+</svg>

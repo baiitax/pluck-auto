@@ -1,0 +1,182 @@
+@import "tailwindcss";
+
+@theme {
+  /* ── Pluck Automobile design tokens ─────────────────────────── */
+  --color-brand-50: #eef6f1;
+  --color-brand-100: #d7ebe0;
+  --color-brand-200: #b1d7c4;
+  --color-brand-300: #83bda3;
+  --color-brand-400: #52a080;
+  --color-brand-500: #2f8462;
+  --color-brand-600: #1f6a4d;
+  --color-brand-700: #19553f;
+  --color-brand-800: #144333;
+  --color-brand-900: #0f3327;
+  --color-brand-950: #0a241c;
+
+  --color-gold-50: #fdf8ec;
+  --color-gold-100: #f9eed2;
+  --color-gold-200: #f2dba2;
+  --color-gold-300: #e9c46c;
+  --color-gold-400: #e0ad44;
+  --color-gold-500: #d4952a;
+  --color-gold-600: #b87a20;
+  --color-gold-700: #945e1d;
+  --color-gold-800: #7a4c1f;
+  --color-gold-900: #67401f;
+  --color-gold-950: #3b220e;
+
+  --color-ink-50: #f6f6f7;
+  --color-ink-100: #ececed;
+  --color-ink-200: #d5d5d8;
+  --color-ink-300: #b1b1b7;
+  --color-ink-400: #86868f;
+  --color-ink-500: #6b6b75;
+  --color-ink-600: #55555e;
+  --color-ink-700: #44444c;
+  --color-ink-800: #2b2b31;
+  --color-ink-900: #1c1c21;
+  --color-ink-950: #121215;
+
+  --color-surface: #fbfaf7;
+  --color-surface-warm: #f5f2ec;
+  --color-border-subtle: #e6e2da;
+
+  --font-display: var(--font-sora), "Segoe UI", system-ui, sans-serif;
+  --font-body: var(--font-inter), "Segoe UI", system-ui, sans-serif;
+
+  --shadow-card: 0 1px 2px rgb(18 18 21 / 0.04), 0 4px 14px rgb(18 18 21 / 0.05);
+  --shadow-card-hover: 0 2px 4px rgb(18 18 21 / 0.05), 0 14px 30px rgb(18 18 21 / 0.1);
+  --shadow-pop: 0 8px 40px rgb(10 36 28 / 0.16);
+
+  --radius-card: 14px;
+
+  --animate-fade-up: fade-up 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-shimmer: shimmer 1.6s linear infinite;
+  --animate-marquee: marquee 32s linear infinite;
+
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes shimmer {
+    from {
+      background-position: -200% 0;
+    }
+    to {
+      background-position: 200% 0;
+    }
+  }
+  @keyframes marquee {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
+  }
+}
+
+:root {
+  color-scheme: light;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--color-surface);
+  color: var(--color-ink-900);
+  font-family: var(--font-body);
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+::selection {
+  background: var(--color-brand-700);
+  color: #fff;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-gold-500);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Utility helpers ------------------------------------------------------- */
+@utility container-x {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 80rem;
+  padding-inline: 1rem;
+  @media (width >= 40rem) {
+    padding-inline: 1.5rem;
+  }
+  @media (width >= 64rem) {
+    padding-inline: 2rem;
+  }
+}
+
+@utility surface-card {
+  background: #fff;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+@utility text-balance {
+  text-wrap: balance;
+}
+
+@utility skeleton {
+  background: linear-gradient(90deg, #eceae5 25%, #f6f4ef 50%, #eceae5 75%);
+  background-size: 200% 100%;
+  animation: var(--animate-shimmer);
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Subtle diagonal speed-stripe motif used on premium panels */
+@utility speed-stripes {
+  background-image: repeating-linear-gradient(
+    -68deg,
+    rgb(212 169 68 / 0.14) 0px,
+    rgb(212 169 68 / 0.14) 2px,
+    transparent 2px,
+    transparent 11px
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

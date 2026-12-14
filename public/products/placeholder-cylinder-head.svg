@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="800" viewBox="0 0 800 800" role="img" aria-label="Chery Arrizo5 Cylinder Head E4G16-1003010 — placeholder artwork">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fbfaf7"/>
+      <stop offset="1" stop-color="#f7f5f0"/>
+    </linearGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#dcd7cc" stroke-width="1" opacity="0.45"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="800" fill="url(#bg)"/>
+  <rect width="800" height="800" fill="url(#grid)"/>
+  <g opacity="0.9">
+  <rect x="170" y="230" width="470" height="220" rx="26" fill="none" stroke="#144333" stroke-width="22"/>
+  <g fill="none" stroke="#d4952a" stroke-width="14">
+    <circle cx="260" cy="340" r="56"/><circle cx="405" cy="340" r="56"/><circle cx="550" cy="340" r="56"/>
+  </g>
+  <path d="M200 470 v70 M330 470 v70 M470 470 v70 M600 470 v70" stroke="#144333" stroke-width="18" stroke-linecap="round"/>
+  <rect x="670" y="230" width="90" height="220" rx="18" fill="none" stroke="#144333" stroke-width="16"/>
+</g>
+  <rect x="48" y="656" width="704" height="88" rx="10" fill="#ffffff" stroke="#dcd7cc"/>
+  <text x="72" y="692" font-family="Segoe UI, Arial, sans-serif" font-size="29" font-weight="700" fill="#0f3327">Chery Arrizo5 Cylinder Head E4G16-1003010</text>
+  <text x="72" y="720" font-family="Segoe UI, Arial, sans-serif" font-size="18" fill="#6b6b75">Verified supplier photograph pending — placeholder</text>
+  <g>
+    <rect x="480" y="40" width="272" height="48" rx="24" fill="#144333" opacity="0.92"/>
+    <text x="616" y="72" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" letter-spacing="1.5" fill="#e9c46c">IMAGE PENDING VERIFICATION</text>
+  </g>
+</svg>

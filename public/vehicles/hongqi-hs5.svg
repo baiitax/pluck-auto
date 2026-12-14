@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="750" viewBox="0 0 1200 750" role="img" aria-label="HONGQI HS5 vehicle landing visual — not an illustration of a specific spare part">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0f3327"/>
+      <stop offset="1" stop-color="#19553f"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="750" fill="url(#sky)"/>
+  <g opacity="0.14" stroke="#e9c46c" stroke-width="2">
+    <path d="M0 140 H1200 M0 260 H1200 M0 380 H1200"/>
+  </g>
+  <g opacity="0.9">
+  <g fill="none" stroke="#144333" stroke-width="20" stroke-linejoin="round">
+    <path d="M170 470 q20 -110 130 -130 l150 -30 q90 -14 170 10 l120 36 q110 24 140 114"/>
+    <path d="M170 470 h640"/>
+    <path d="M330 330 l140 -26 q70 -12 130 6 l90 26"/>
+  </g>
+  <g fill="none" stroke="#d4952a" stroke-width="14">
+    <circle cx="320" cy="478" r="62"/><circle cx="660" cy="478" r="62"/>
+    <circle cx="320" cy="478" r="26"/><circle cx="660" cy="478" r="26"/>
+  </g>
+  <path d="M120 560 h960" stroke="#144333" stroke-width="6" stroke-dasharray="30 22" opacity="0.6"/>
+</g>
+  <text x="70" y="640" font-family="Segoe UI, Arial, sans-serif" font-size="44" font-weight="800" fill="#f4efe4">HONGQI HS5</text>
+  <text x="70" y="686" font-family="Segoe UI, Arial, sans-serif" font-size="24" fill="#e9c46c">Vehicle landing visual — not an illustration of a specific spare part</text>
+  <rect x="70" y="70" width="330" height="46" rx="23" fill="#d4952a" opacity="0.92"/>
+  <text x="235" y="101" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="700" letter-spacing="2" fill="#0f3327">PRODUCT INFO PENDING</text>
+</svg>

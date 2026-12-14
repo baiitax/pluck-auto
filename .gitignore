@@ -1,0 +1,50 @@
+# dependencies
+/node_modules
+/.pnp
+.pnp.*
+
+# caches (Tailwind v4 source detection must not scan these)
+/.npm/
+/.cache/
+/.local/
+/.mypy_cache/
+/.pytest_cache/
+/.ruff_cache/
+/.tox/
+/.turbao/
+/.turbo/
+
+# next.js
+/.next/
+/out/
+next-env.d.ts
+
+# production
+/build
+/dist
+/coverage
+
+# misc
+.DS_Store
+*.pem
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# env files
+.env
+.env*.local
+
+# vercel
+.vercel
+
+# typescript
+*.tsbuildinfo
+
+# editor
+.idea/
+.vscode/
+
+# qa screenshots (regenerate: npm run test:visual)
+/qa-screens/
