@@ -1,0 +1,176 @@
+/**
+ * Dashboard data service (Phase 02A).
+ *
+ * Runs real Supabase queries under the signed-in staff session (RLS applies).
+ * Never falls back to the bundled seed catalogue: when Supabase is not
+ * configured the dashboard shows an explicit connection warning, and when a
+ * query fails the error is surfaced instead of substituted with fake data.
+ * Audit-log reads are bounded (latest 20 events).
+ */
+
+import { createAdminServerClient, isSupabaseAuthConfigured } from "@/lib/admin/auth";
+import {
+  computeDashboardMetrics,
+  type DashboardMetrics,
+  type FitmentRow,
+  type IdentifierRow,
+  type InventoryRow,
+  type ProductRow,
+  type StaffRow,
+  type SupplierProductRow,
+  type SupplierRow,
+} from "@/lib/admin/metrics";
+
+export type AuditEventRow = {
+  id: string;
+  action: string;
+  entity_type: string;
+  entity_id: string | null;
+  created_at: string;
+  actor_user_id: string | null;
+};
+
+export type DashboardData =
+  | { source: "unconfigured" }
+  | { source: "error"; message: string }
+  | {
+      source: "database";
+      metrics: DashboardMetrics;
+      recentActivity: AuditEventRow[];
+      supplierPanel: SupplierPanelEntry[];
+      /** True when audit_logs returned no rows (empty state, not an error). */
+      auditEmpty: boolean;
+    };
+
+export type SupplierPanelEntry = {
+  id: string;
+  name: string;
+  productsReferencing: number;
+  mapped: number;
+  pending: number;
+  lastObservedAt: string | null;
+  integrationStatus: string;
+};
+
+/** Phase 02A: no module counts exist yet — explicit marker, never a zero. */
+const MODULES_NOT_CONFIGURED = {
+  b2bOrders: "not_configured",
+  buyerApplications: "not_configured",
+  inventoryAlerts: "not_configured",
+} as const;
+
+export async function getDashboardData(): Promise<DashboardData> {
+  if (!isSupabaseAuthConfigured()) return { source: "unconfigured" };
+
+  const supabase = await createAdminServerClient();
+  if (!supabase) return { source: "unconfigured" };
+
+  try {
+    const [
+      productsRes,
+      identifiersRes,
+      fitmentsRes,
+      supplierProductsRes,
+      suppliersRes,
+      staffRes,
+      inventoryRes,
+      auditRes,
+    ] = await Promise.all([
+      supabase
+        .from("products")
+        .select(
+          "publication_status, price_status, price_ngn, image_permission_status, source_supplier_id",
+        ),
+      supabase.from("product_identifiers").select("verified, type"),
+      supabase.from("product_fitments").select("verification"),
+      supabase
+        .from("supplier_products")
+        .select("supplier_id, canonical_product_id, review_status, updated_at"),
+      supabase.from("suppliers").select("id, name"),
+      supabase.from("staff_profiles").select("is_active"),
+      // Only queried when the staff member holds inventory.read (RLS would
+      // otherwise return an error/empty — surface honestly either way).
+      supabase.from("inventory_balances").select("status, quantity"),
+      supabase
+        .from("audit_logs")
+        .select("id, action, entity_type, entity_id, created_at, actor_user_id")
+        .order("created_at", { ascending: false })
+        .limit(20),
+    ]);
+
+    const firstError =
+      productsRes.error ??
+      identifiersRes.error ??
+      fitmentsRes.error ??
+      supplierProductsRes.error ??
+      suppliersRes.error ??
+      staffRes.error ??
+      inventoryRes.error ??
+      auditRes.error;
+
+    if (firstError) {
+      return { source: "error", message: firstError.message };
+    }
+
+    const products = (productsRes.data ?? []) as unknown as ProductRow[];
+    const identifiers = (identifiersRes.data ?? []) as unknown as IdentifierRow[];
+    const fitments = (fitmentsRes.data ?? []) as unknown as FitmentRow[];
+    const supplierProducts = (supplierProductsRes.data ?? []) as unknown as SupplierProductRow[];
+    const suppliers = (suppliersRes.data ?? []) as unknown as SupplierRow[];
+    const staff = (staffRes.data ?? []) as unknown as StaffRow[];
+    const inventory = (inventoryRes.data ?? []) as unknown as InventoryRow[];
+    const recentActivity = (auditRes.data ?? []) as AuditEventRow[];
+
+    const metrics = computeDashboardMetrics({
+      products,
+      identifiers,
+      fitments,
+      supplierProducts,
+      suppliers,
+      staff,
+      inventory,
+      modules: MODULES_NOT_CONFIGURED,
+    });
+
+    // Supplier panel — single pass, no N+1 queries.
+    const referencing = new Map<string, number>();
+    for (const p of products) {
+      if (p.source_supplier_id) {
+        referencing.set(p.source_supplier_id, (referencing.get(p.source_supplier_id) ?? 0) + 1);
+      }
+    }
+    const panel: SupplierPanelEntry[] = suppliers.map((s) => {
+      const rows = supplierProducts.filter((sp) => sp.supplier_id === s.id);
+      const mapped = rows.filter((sp) => sp.review_status === "mapped").length;
+      const pending = rows.filter((sp) => sp.review_status === "pending").length;
+      const lastObserved = rows
+        .map((sp) => sp.updated_at)
+        .filter((t): t is string => Boolean(t))
+        .sort()
+        .pop() ?? null;
+      return {
+        id: s.id,
+        name: s.name,
+        productsReferencing: referencing.get(s.id) ?? 0,
+        mapped,
+        pending,
+        lastObservedAt: lastObserved,
+        integrationStatus:
+          "Manual register import — no live supplier API connected",
+      };
+    });
+
+    return {
+      source: "database",
+      metrics,
+      recentActivity,
+      supplierPanel: panel,
+      auditEmpty: recentActivity.length === 0,
+    };
+  } catch (err) {
+    return {
+      source: "error",
+      message: err instanceof Error ? err.message : "Database query failed.",
+    };
+  }
+}

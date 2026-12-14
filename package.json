@@ -2,7 +2,7 @@
   "name": "pluck-automobile",
   "version": "0.1.0",
   "private": true,
-  "description": "Pluck Automobile — premium Nigerian automotive spare-parts storefront (Phase 01)",
+  "description": "Pluck Automobile \u2014 premium Nigerian automotive spare-parts storefront (Phase 01)",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -14,10 +14,14 @@
     "images:brand": "node scripts/derive-brand.mjs",
     "images:placeholders": "node scripts/generate-svg-assets.mjs",
     "images:watermark": "node scripts/watermark.mjs",
-    "db:types": "echo 'No Supabase credentials configured yet — see supabase/migrations'"
+    "db:types": "echo 'No Supabase credentials configured yet \u2014 see supabase/migrations'",
+    "test:unit": "tsc -p tsconfig.tests.json && node --test .test-build/tests/",
+    "test:admin": "node scripts/e2e-admin.mjs",
+    "test": "npm run test:unit"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.0.1",
+    "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.49.4",
     "clsx": "^2.1.1",
     "framer-motion": "^12.9.2",

@@ -1,14 +1,16 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Sora } from "next/font/google";
-import { CartDrawer } from "@/components/cart/cart-drawer";
-import { SiteFooter } from "@/components/layout/site-footer";
-import { VerificationFab, WhatsAppButton } from "@/components/layout/support-widgets";
-import { MobileBottomNav } from "@/components/navigation/mobile-bottom-nav";
-import { SiteHeader } from "@/components/navigation/site-header";
-import { ToastProvider } from "@/hooks/use-toast";
-import { CartProvider } from "@/hooks/use-cart";
 import { siteConfig } from "@/config/site";
 import "@/styles/globals.css";
+
+/**
+ * Root layout — fonts, base document, global metadata only.
+ *
+ * Storefront chrome (header, footer, cart drawer, toasts, support widgets)
+ * lives in src/app/(storefront)/layout.tsx so the administration area
+ * (src/app/admin) never inherits customer navigation. Route groups do not
+ * affect URLs: every storefront route keeps its Phase 01 path.
+ */
 
 const inter = Inter({
   subsets: ["latin"],
@@ -66,19 +68,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         >
           Skip to content
         </a>
-        <CartProvider>
-          <ToastProvider>
-            <SiteHeader />
-            <main id="main" className="min-h-[60vh]">
-              {children}
-            </main>
-            <SiteFooter />
-            <MobileBottomNav />
-            <CartDrawer />
-            <WhatsAppButton />
-            <VerificationFab />
-          </ToastProvider>
-        </CartProvider>
+        {children}
       </body>
     </html>
   );
