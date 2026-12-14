@@ -1,0 +1,21 @@
+# Schema verification after 0001–0006
+# exit=0
+
+psql:/home/user/supabase/tests/02-schema-verification.sql:160: NOTICE:  OK admin tables present (5/5)
+psql:/home/user/supabase/tests/02-schema-verification.sql:160: NOTICE:  OK row level security enabled on all 27 tables
+psql:/home/user/supabase/tests/02-schema-verification.sql:160: NOTICE:  OK admin primary keys (5/5)
+psql:/home/user/supabase/tests/02-schema-verification.sql:160: NOTICE:  OK admin foreign keys (6)
+psql:/home/user/supabase/tests/02-schema-verification.sql:160: NOTICE:  OK admin unique constraints/indexes (8)
+psql:/home/user/supabase/tests/02-schema-verification.sql:160: NOTICE:  OK admin check constraints (4)
+psql:/home/user/supabase/tests/02-schema-verification.sql:160: NOTICE:  OK admin indexes (8/8)
+psql:/home/user/supabase/tests/02-schema-verification.sql:160: NOTICE:  OK SECURITY DEFINER + search_path pinned: has_staff_permission
+psql:/home/user/supabase/tests/02-schema-verification.sql:160: NOTICE:  OK SECURITY DEFINER + search_path pinned: is_active_staff
+psql:/home/user/supabase/tests/02-schema-verification.sql:160: NOTICE:  OK SECURITY DEFINER + search_path pinned: order_parent_is_open
+psql:/home/user/supabase/tests/02-schema-verification.sql:160: NOTICE:  OK SECURITY DEFINER + search_path pinned: staff_permission_keys
+psql:/home/user/supabase/tests/02-schema-verification.sql:160: NOTICE:  OK anon execute matrix: policy helpers callable and return false; staff_permission_keys denied
+psql:/home/user/supabase/tests/02-schema-verification.sql:160: NOTICE:  OK minimum execute grants present (authenticated helpers + checkout guard)
+psql:/home/user/supabase/tests/02-schema-verification.sql:160: NOTICE:  OK audit_logs append-only trigger present
+psql:/home/user/supabase/tests/02-schema-verification.sql:160: NOTICE:  OK no client write/TRUNCATE grants on administrative tables
+psql:/home/user/supabase/tests/02-schema-verification.sql:160: NOTICE:  OK role matrix seeded: 9 roles, 69 grants (17 permissions)
+psql:/home/user/supabase/tests/02-schema-verification.sql:160: NOTICE:  OK hardened policy set present (catalogue/orders/audit/staff/order_items)
+psql:/home/user/supabase/tests/02-schema-verification.sql:160: NOTICE:  SCHEMA VERIFICATION PASSED

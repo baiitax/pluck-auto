@@ -1,0 +1,39 @@
+# Phase 02A.4 — static & browser regression battery (local, production build)
+# Executed 2026-12-14 against `next build` + `next start` on localhost:3000
+# (preview environment; no Supabase credentials configured — honest
+# unconfigured states are the expected behaviour under test).
+
+npx tsc --noEmit                     → exit 0 (0 errors)
+npm run lint                         → exit 0 (0 errors, 0 warnings)
+npm run test:unit                    → 29/29 pass (28 pre-existing + 1 new:
+                                       "staff KPI is null (not 0) when the
+                                       caller lacks staff.read")
+npm run build                        → exit 0, "Compiled successfully",
+                                       33/33 static pages generated
+node scripts/e2e-admin.mjs           → 8/8 pass
+  - unauthenticated /admin redirects to login
+  - all admin deep links redirect when unauthenticated
+  - login shows database-connection warning when unconfigured
+  - no public registration control on login
+  - no hardcoded/default credentials pre-filled
+  - storefront keeps its own header/navigation
+  - admin screens do not render storefront cart/chrome
+  - no uncaught page errors on admin screens
+node scripts/e2e.mjs (storefront)    → 16/16 pass
+node scripts/qa-screenshots.mjs      → "No problems detected."
+  (desktop 1440 + mobile 390, no horizontal overflow, no console errors)
+curl sweep                           → / 200, /shop 200, /admin/login 200,
+                                       /admin 307 → /admin/login?next=%2Fadmin,
+                                       /admin/products 307,
+                                       /admin/audit-logs 307
+
+# RLS / migration harness (separate, real PostgreSQL — see rls-local-summary.json)
+node scripts/run-rls-tests.mjs       → exit 0, "ALL PHASES BEHAVED AS EXPECTED"
+  red1 @0001–0004 → FAIL T13.5 (35 passes)   [SEC-02A-001 confirmed]
+  red2 @+0005     → FAIL T14.15 (57 passes)  [SEC-02A-002 confirmed]
+  green @+0006    → 86/86 ALL PASSED
+  schema verification → PASSED (12 checks)
+  seed id/slug stability across 0005/0006 → OK
+
+All results are LOCAL-harness results. Hosted-Supabase-dependent gates are
+recorded as BLOCKED in docs/phase-02/12-phase-02a-security-acceptance.md.

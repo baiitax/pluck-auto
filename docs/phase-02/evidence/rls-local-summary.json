@@ -1,0 +1,25 @@
+{
+  "executedAt": "2026-12-14T18:28:09.425Z",
+  "postgres": "embedded real PostgreSQL 19.0 (@embedded-postgres/linux-x64 19.0.0-beta.20); psql 17 client",
+  "phases": {
+    "red1": {
+      "expected": "FAIL T13.5",
+      "actual": "T13.5",
+      "passes": 35
+    },
+    "red2": {
+      "expected": "FAIL T14.15",
+      "actual": "T14.15",
+      "passes": 57
+    },
+    "green": {
+      "expected": "ALL PASS",
+      "passes": 86,
+      "allPassed": true
+    },
+    "schemaVerification": true,
+    "seedStable": true
+  },
+  "totalSuitePassesFinal": 86,
+  "result": "PASS"
+}
