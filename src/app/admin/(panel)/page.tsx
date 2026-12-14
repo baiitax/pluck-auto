@@ -131,8 +131,12 @@ function renderKpis(data: DashboardData | null) {
       />
       <KpiCard
         label="Registered staff"
-        value={kpis.registeredStaff}
-        hint={`${data.metrics.staff.active} active`}
+        value={kpis.registeredStaff ?? "Restricted"}
+        hint={
+          kpis.registeredStaff == null
+            ? "Requires staff.read permission"
+            : `${data.metrics.staff.active} active`
+        }
       />
       <KpiCard
         label="Active suppliers"
@@ -265,6 +269,20 @@ function renderSupplierPanel(data: DashboardData) {
 
 function renderActivity(data: DashboardData) {
   if (data.source !== "database") return null;
+  if (data.auditRestricted) {
+    return (
+      <Panel
+        title="Recent activity"
+        description="Latest entries from the append-only audit trail (max. 20 shown)."
+      >
+        <EmptyState
+          title="Audit trail restricted"
+          description="Viewing recent activity requires the audit.read permission. Your role does not hold it, so no entries are shown — this is a permission restriction, not an empty trail."
+          icon={<History className="h-5 w-5" />}
+        />
+      </Panel>
+    );
+  }
   return (
     <Panel
       title="Recent activity"
@@ -339,7 +357,10 @@ export default async function AdminDashboardPage() {
     );
   }
 
-  const data = await getDashboardData();
+  const data = await getDashboardData({
+    canReadStaff: access.staff.permissions.includes("staff.read"),
+    canReadAudit: access.staff.permissions.includes("audit.read"),
+  });
 
   if (data.source === "unconfigured") {
     return (

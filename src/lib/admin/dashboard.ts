@@ -40,7 +40,21 @@ export type DashboardData =
       supplierPanel: SupplierPanelEntry[];
       /** True when audit_logs returned no rows (empty state, not an error). */
       auditEmpty: boolean;
+      /** Caller lacks staff.read → staff KPI is permission-restricted, not 0. */
+      staffRestricted: boolean;
+      /** Caller lacks audit.read → activity panel is permission-restricted. */
+      auditRestricted: boolean;
     };
+
+/**
+ * Permission gates for dashboard queries. Staff identity comes from the
+ * signed-in session (guardPage → requireStaff → permissionsForRoles); the
+ * server never trusts a client-provided value here.
+ */
+export type DashboardGates = {
+  canReadStaff: boolean;
+  canReadAudit: boolean;
+};
 
 export type SupplierPanelEntry = {
   id: string;
@@ -59,7 +73,7 @@ const MODULES_NOT_CONFIGURED = {
   inventoryAlerts: "not_configured",
 } as const;
 
-export async function getDashboardData(): Promise<DashboardData> {
+export async function getDashboardData(gates: DashboardGates): Promise<DashboardData> {
   if (!isSupabaseAuthConfigured()) return { source: "unconfigured" };
 
   const supabase = await createAdminServerClient();
@@ -87,15 +101,22 @@ export async function getDashboardData(): Promise<DashboardData> {
         .from("supplier_products")
         .select("supplier_id, canonical_product_id, review_status, updated_at"),
       supabase.from("suppliers").select("id, name"),
-      supabase.from("staff_profiles").select("is_active"),
+      // staff_profiles is queried ONLY when the caller holds staff.read:
+      // under RLS a staff member without it sees only their own profile, and
+      // a self-count presented as "registered staff" would be wrong.
+      gates.canReadStaff
+        ? supabase.from("staff_profiles").select("is_active")
+        : Promise.resolve({ data: null, error: null, count: null, status: 200, statusText: "OK" }),
       // Only queried when the staff member holds inventory.read (RLS would
       // otherwise return an error/empty — surface honestly either way).
       supabase.from("inventory_balances").select("status, quantity"),
-      supabase
-        .from("audit_logs")
-        .select("id, action, entity_type, entity_id, created_at, actor_user_id")
-        .order("created_at", { ascending: false })
-        .limit(20),
+      gates.canReadAudit
+        ? supabase
+            .from("audit_logs")
+            .select("id, action, entity_type, entity_id, created_at, actor_user_id")
+            .order("created_at", { ascending: false })
+            .limit(20)
+        : Promise.resolve({ data: null, error: null, count: null, status: 200, statusText: "OK" }),
     ]);
 
     const firstError =
@@ -117,9 +138,13 @@ export async function getDashboardData(): Promise<DashboardData> {
     const fitments = (fitmentsRes.data ?? []) as unknown as FitmentRow[];
     const supplierProducts = (supplierProductsRes.data ?? []) as unknown as SupplierProductRow[];
     const suppliers = (suppliersRes.data ?? []) as unknown as SupplierRow[];
-    const staff = (staffRes.data ?? []) as unknown as StaffRow[];
+    const staff = gates.canReadStaff
+      ? ((staffRes.data ?? []) as unknown as StaffRow[])
+      : null;
     const inventory = (inventoryRes.data ?? []) as unknown as InventoryRow[];
-    const recentActivity = (auditRes.data ?? []) as AuditEventRow[];
+    const recentActivity = gates.canReadAudit
+      ? ((auditRes.data ?? []) as AuditEventRow[])
+      : [];
 
     const metrics = computeDashboardMetrics({
       products,
@@ -165,7 +190,9 @@ export async function getDashboardData(): Promise<DashboardData> {
       metrics,
       recentActivity,
       supplierPanel: panel,
-      auditEmpty: recentActivity.length === 0,
+      auditEmpty: gates.canReadAudit && recentActivity.length === 0,
+      staffRestricted: !gates.canReadStaff,
+      auditRestricted: !gates.canReadAudit,
     };
   } catch (err) {
     return {

@@ -170,3 +170,10 @@ test("empty database yields honest zeros for existing modules", () => {
   // …while unbuilt modules keep their marker even on an empty database.
   assert.equal(m.kpis.b2bOrders, "not_configured");
 });
+
+test("staff KPI is null (not 0) when the caller lacks staff.read", () => {
+  const m = computeDashboardMetrics({ ...fixture, staff: null });
+  assert.equal(m.staff.total, null);
+  assert.equal(m.staff.active, null);
+  assert.equal(m.kpis.registeredStaff, null);
+});

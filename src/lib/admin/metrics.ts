@@ -87,9 +87,10 @@ export type DashboardMetrics = {
     pending: number;
     rejected: number;
   };
+  /** null = caller lacks staff.read — permission-restricted, never a fabricated 0. */
   staff: {
-    total: number;
-    active: number;
+    total: number | null;
+    active: number | null;
   };
   suppliers: {
     total: number;
@@ -100,7 +101,8 @@ export type DashboardMetrics = {
     catalogueProducts: number;
     publishedProducts: number;
     awaitingVerification: number;
-    registeredStaff: number;
+    /** null = caller lacks staff.read (RLS would under-count to self only). */
+    registeredStaff: number | null;
     activeSuppliers: number;
     b2bOrders: ModuleValue;
     buyerApplications: ModuleValue;
@@ -117,7 +119,8 @@ export function computeDashboardMetrics(input: {
   fitments: FitmentRow[];
   supplierProducts: SupplierProductRow[];
   suppliers: SupplierRow[];
-  staff: StaffRow[];
+  /** null when the caller lacks staff.read — KPI becomes null, not 0. */
+  staff: StaffRow[] | null;
   inventory: InventoryRow[];
   modules: ModuleStates;
 }): DashboardMetrics {
@@ -166,7 +169,7 @@ export function computeDashboardMetrics(input: {
     if (s.canonical_product_id) activeSupplierIds.add(s.supplier_id);
   }
 
-  const staffActive = staff.filter((s) => s.is_active).length;
+  const staffActive = staff ? staff.filter((s) => s.is_active).length : null;
 
   return {
     products: {
@@ -195,7 +198,7 @@ export function computeDashboardMetrics(input: {
       rejected: rejectedMappings,
     },
     staff: {
-      total: staff.length,
+      total: staff ? staff.length : null,
       active: staffActive,
     },
     suppliers: {
@@ -206,7 +209,7 @@ export function computeDashboardMetrics(input: {
       catalogueProducts: products.length,
       publishedProducts: published,
       awaitingVerification: awaiting,
-      registeredStaff: staff.length,
+      registeredStaff: staff ? staff.length : null,
       activeSuppliers: activeSupplierIds.size,
       // Modules that do not exist yet keep their explicit marker — never a
       // fabricated zero. When a module ships, pass its real count instead.

@@ -95,8 +95,14 @@ on conflict (slug) do nothing;
 
 -- Fitments (approximate — never presented as confirmed compatibility)
 
+-- NOTE (Phase 02A.1 validation): the engines/years literals in the VALUES
+-- list resolve to type text; explicit ::text[] casts are required for
+-- assignment into the array columns. This file had never been applied to any
+-- database before the first local validation run — corrected pre-application
+-- with no change to any seeded value. Recorded in
+-- docs/phase-02/08-staging-migration-validation.md (finding SEC-02A-004).
 insert into product_fitments (product_id, make_id, years, engines, verification)
-select p.id, m.id, '{}', v.engines, v.verification
+select p.id, m.id, '{}'::text[], v.engines::text[], v.verification
 from (values
   ('jac-s5-20t-timing-kit','jac','{2.0T}','approximate'),
   ('jac-s5-20t-piston-kit-1004011gd030','jac','{2.0T}','approximate'),

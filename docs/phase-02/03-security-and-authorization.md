@@ -39,7 +39,7 @@ mirrored in migration `0003`; parity enforced by unit test)
 
 | Role | Grants |
 |---|---|
-| **SUPER_ADMIN** | all 15 permissions (incl. `staff.manage`) |
+| **SUPER_ADMIN** | all 17 permissions (incl. `staff.manage`) |
 | **ADMIN** | all except `staff.manage` (the restricted action) |
 | **INVENTORY_MANAGER** | products.read, inventory.read/write, reports.read |
 | **ORDER_MANAGER** | products.read, orders.read/write, reports.read |

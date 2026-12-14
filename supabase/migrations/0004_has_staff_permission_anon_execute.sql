@@ -1,0 +1,42 @@
+-- ─────────────────────────────────────────────────────────────────────────────
+-- Pluck Automobile — migration 0004 (forward-only corrective, functional)
+--
+-- Reason (Phase 02A.3 local validation, finding SEC-02A-005 — storefront
+-- availability, would have broken the hosted storefront on first application):
+--
+-- 0003 revoked EXECUTE on public.has_staff_permission(text) from PUBLIC and
+-- anon ("only authenticated and service_role may call it"). However 0003's
+-- own public-table policies call that helper in the non-staff arm of an OR:
+--
+--     products_read  using (publication_status in (…) or has_staff_permission('products.read'))
+--     orders_read / orders_insert / inventory_read / suppliers_read / …
+--
+-- Under role anon the helper arm is evaluated for every row that fails the
+-- public arm (e.g. a draft product) → PostgreSQL raises
+-- "permission denied for function has_staff_permission" and the ENTIRE
+-- catalogue query fails instead of filtering the row out. The same applies
+-- to guest checkout inserts (orders_insert calls the helper). Proven on the
+-- first local validation run (evidence: docs/phase-02/evidence/
+-- rls-red1-audit-read.log pre-fix attempt / migration-apply notes; reproduced
+-- deterministically before this migration exists).
+--
+-- Corrective: grant anon EXECUTE on has_staff_permission(text) and
+-- is_active_staff() (both are referenced by public-table policies that anon
+-- can trigger: products/orders/inventory/suppliers reads, and the
+-- staff_profiles / staff_role_assignments self-read policies). This does not
+-- widen access — both function bodies already return false whenever the JWT
+-- claim role is absent or not in ('authenticated','service_role'), so anon
+-- can only learn booleans about its own (absent) claims.
+-- staff_permission_keys() stays revoked from anon: it is never referenced by
+-- a policy (server-side helper only) and returns the full permission list.
+--
+-- Not rewriting 0003: forward-only correction, documented in
+-- docs/phase-02/08-staging-migration-validation.md and
+-- docs/phase-02/10-rls-and-security-regression-report.md.
+-- ─────────────────────────────────────────────────────────────────────────────
+
+grant execute on function public.has_staff_permission(text) to anon;
+grant execute on function public.is_active_staff() to anon;
+
+-- Functional probe: as anon the helper must answer false (never true, never
+-- error). Executed by scripts/run-rls-tests.mjs / 02-schema-verification.sql.

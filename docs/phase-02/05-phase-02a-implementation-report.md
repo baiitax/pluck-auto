@@ -78,7 +78,7 @@ Protection: middleware cookie gate → `requireStaff()` in panel layout →
 
 ## 4. Role & permission matrix
 
-See `03-security-and-authorization.md` §2 — 9 roles × 15 permissions, single
+See `03-security-and-authorization.md` §2 — 9 roles × 17 permissions, single
 source of truth `src/lib/admin/permissions.ts`, mirrored in SQL, parity
 unit-tested.
 

@@ -22,7 +22,7 @@ via `next start` on port 3000.
 
 ### Unit coverage (28 tests)
 
-- **Authorization (10):** all nine roles present; SUPER_ADMIN = all 15
+- **Authorization (10):** all nine roles present; SUPER_ADMIN = all 17
   permissions; ADMIN lacks only `staff.manage`; INVENTORY_MANAGER cannot
   manage staff / write orders / approve pricing; AUDITOR holds zero mutating
   permissions; FINANCE_VIEWER lacks `pricing.approve`; unknown roles/permissions
