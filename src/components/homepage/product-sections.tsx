@@ -6,7 +6,8 @@ import Link from "next/link";
 import { ArrowRight, Car, History, Sparkles } from "lucide-react";
 
 export function FeaturedProducts() {
-  const products = getFeaturedProducts(8);
+  // Exactly four so the desktop grid forms one balanced row (no orphan card).
+  const products = getFeaturedProducts(4);
   return (
     <section className="bg-surface-warm py-14 md:py-20">
       <div className="container-x">
@@ -31,7 +32,11 @@ export function FeaturedProducts() {
 }
 
 export function RecentlyAdded() {
-  const products = getRecentProducts(4);
+  // Complement the featured row: exclude already-featured records so the two
+  // homepage sections never show the same products twice.
+  const products = getRecentProducts(9)
+    .filter((p) => !p.featured)
+    .slice(0, 4);
   if (products.length === 0) return null;
   return (
     <section className="container-x py-14 md:py-20">

@@ -10,7 +10,7 @@ export const siteConfig = {
   whatsapp: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "",
   supportEmail: process.env.NEXT_PUBLIC_SUPPORT_EMAIL ?? "support@pluckautomobile.com",
   address: {
-    line1: "Contact address placeholder",
+    line1: "Address shared on request",
     city: "Lagos",
     state: "Lagos",
     country: "Nigeria",

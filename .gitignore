@@ -48,3 +48,6 @@ yarn-error.log*
 
 # qa screenshots (regenerate: npm run test:visual)
 /qa-screens/
+
+# review scratch shots
+/review-*.png

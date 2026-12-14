@@ -2,10 +2,10 @@ import { ProductCard } from "@/components/products/product-card";
 import { EmptyState } from "@/components/ui/feedback";
 import { ButtonLink } from "@/components/ui/button";
 import { VehicleSelector } from "@/components/vehicle-finder/vehicle-selector";
-import { getMake, getModel, getProductsForVehicle } from "@/lib/catalogue";
+import { getMake, getModel, getProductsForVehicle, vehicleModels } from "@/lib/catalogue";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Car, ShieldQuestion, Wrench } from "lucide-react";
+import { Car, ShieldQuestion, Wrench, CheckCircle2, AlertTriangle, ClipboardCheck, ArrowRight } from "lucide-react";
 
 export const metadata: Metadata = {
   title: "Find Parts for My Vehicle",
@@ -35,6 +35,11 @@ export default async function VehiclesPage({
   const make = makeSlug ? getMake(makeSlug) : undefined;
   const model = modelSlug ? getModel(modelSlug) : undefined;
   const results = makeSlug ? getProductsForVehicle(makeSlug, modelSlug) : [];
+
+  // Quick links to models that actually have catalogue records.
+  const popular = ["tiggo", "arrizo5", "s5", "vigus", "hs5", "a5"]
+    .map((slug) => vehicleModels.find((m) => m.slug === slug))
+    .filter((m): m is NonNullable<typeof m> => Boolean(m));
 
   return (
     <div className="container-x pb-20 pt-24 md:pt-28">
@@ -76,11 +81,55 @@ export default async function VehiclesPage({
 
         <div>
           {!makeSlug ? (
-            <EmptyState
-              icon={<Car className="h-10 w-10" />}
-              title="Select your vehicle to begin"
-              description="Pick a manufacturer, then a model. We'll show only the parts that have fitment records for that combination — or tell you honestly when the record is incomplete."
-            />
+            <>
+              <EmptyState
+                icon={<Car className="h-10 w-10" />}
+                title="Select your vehicle to begin"
+                description="Pick a manufacturer, then a model. We'll show only the parts that have fitment records for that combination — or tell you honestly when the record is incomplete."
+              />
+              <div className="mt-6 grid gap-4 md:grid-cols-2">
+                <div className="rounded-2xl border border-border-subtle bg-white p-5">
+                  <h2 className="flex items-center gap-2 font-display text-sm font-extrabold text-ink-900">
+                    <Car className="h-4 w-4 text-brand-600" /> Vehicles with live records
+                  </h2>
+                  <p className="mt-1.5 text-[13px] text-ink-500">
+                    Jump straight to a model that already has fitment records in the catalogue.
+                  </p>
+                  <div className="mt-3.5 flex flex-wrap gap-2">
+                    {popular.map((m) => (
+                      <Link
+                        key={m.slug}
+                        href={`/vehicles/${m.makeSlug}/${m.slug}`}
+                        className="group rounded-full border border-ink-200 bg-surface px-3.5 py-2 text-[13px] font-bold text-ink-700 transition hover:border-brand-500 hover:bg-brand-50 hover:text-brand-700"
+                      >
+                        {getMake(m.makeSlug)?.name} {m.name}
+                        <ArrowRight className="ml-1.5 inline h-3.5 w-3.5 transition group-hover:translate-x-0.5" />
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+                <div className="rounded-2xl border border-border-subtle bg-white p-5">
+                  <h2 className="flex items-center gap-2 font-display text-sm font-extrabold text-ink-900">
+                    <ClipboardCheck className="h-4 w-4 text-gold-600" /> What you&apos;ll see
+                  </h2>
+                  <ul className="mt-3 space-y-3 text-[13px] leading-relaxed text-ink-500">
+                    <li className="flex gap-2.5">
+                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" />
+                      Fitment status on every record — confirmed, approximate or unverified.
+                    </li>
+                    <li className="flex gap-2.5">
+                      <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-gold-600" />
+                      Honest gaps: we never invent matches for combinations without records.
+                    </li>
+                    <li className="flex gap-2.5">
+                      <ShieldQuestion className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" />
+                      Can&apos;t see your part? Send a verification request and our team
+                      confirms it manually.
+                    </li>
+                  </ul>
+                </div>
+              </div>
+            </>
           ) : results.length === 0 ? (
             <EmptyState
               icon={<Car className="h-10 w-10" />}
