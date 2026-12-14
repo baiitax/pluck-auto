@@ -129,4 +129,6 @@ anywhere in the admin UI.
 
 ## 8. Commit SHA
 
-Recorded in `06-test-and-acceptance-report.md` §8 (filled at push time).
+`0f01071` — "Phase 02A: admin foundation, operational dashboard, security
+hardening" on `feature/phase-02-admin-foundation` (parent `099d611` = `main`
+tip).

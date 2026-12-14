@@ -139,5 +139,7 @@ npm run test:visual                      # screenshot/overflow/console QA
 
 ## 8. Commit SHA
 
-- Implementation + this report: **recorded below after push**
-  (`git log feature/phase-02-admin-foundation`).
+- Implementation + this report: **`0f01071`** —
+  `Phase 02A: admin foundation, operational dashboard, security hardening`
+  on `feature/phase-02-admin-foundation` (parent: `099d611` on `main`).
+- SHA-recording follow-up commit: see `git log` tip of the branch.
