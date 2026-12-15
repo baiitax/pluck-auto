@@ -1,0 +1,81 @@
+# Phase 02A — HOSTED ACCEPTANCE RUN (G05–G07, G09 hosted, G20)
+# Executed 2026-12-15 against dawakin-kudu-ems (ofawvngsneatjwjmiust),
+# the Supabase project connected to Vercel pluck-auto.
+# App under test: production build (npm run build && npm run start) with
+# NEXT_PUBLIC_SUPABASE_URL/_ANON_KEY pointing at the hosted project.
+#
+# ENVIRONMENT CHANGE MADE FOR THE RUN (documented, reversible):
+#   update_auth_config: external_email_enabled false -> true
+#   Reason: hosted GoTrue had the Email provider disabled; password grant
+#   returned 422 "Email logins are disabled" — no admin login possible.
+#   Scope: auth.users contained ONLY the synthetic acceptance identities
+#   (the co-hosted election app does not use GoTrue); disable_signup stayed
+#   true; phone/SMS/other settings unchanged. Side effects observed in the
+#   update response: rate_limit_email_sent, sms_provider,
+#   security_captcha_provider, sessions_inactivity_timeout/timebox returned
+#   null (platform defaults; no behaviour change for this project).
+#
+# G05 — SUPER_ADMIN bootstrap (doc 09 B3, SQL path, no auth-admin tool):
+#   synthetic identities in .secrets/acceptance.env (gitignored):
+#   superadmin@pluck-auto.test (auth.users + identity + staff_profiles
+#   is_active + SUPER_ADMIN assignment), nonstaff@pluck-auto.test (auth only),
+#   auditor@pluck-auto.test (auth + AUDITOR assignment).
+#   Verify: admin roles=SUPER_ADMIN, admin permission count=17,
+#   nonstaff profiles=0/permissions=0. PASS.
+#
+# G06 — real auth lifecycle (scripts/acceptance-hosted.mjs,19/19 PASS):
+#   see hosted-auth-session-tests.log — unauth redirect +5 deep links,
+#   configured login surface, no registration, no prefill, invalid password
+#   and unknown email rejected by GoTrue (400 invalid_credentials) with
+#   generic UI error, valid login -> /admin, SUPER_ADMIN dashboard renders,
+#   logout clears cookies, session reuse after logout rejected, expired
+#   session rejected (revoked refresh), zero page errors.
+#
+# G07 — session cookie inspection (same log):
+#   cookie sb-ofawvngsneatjwjmiust-auth-token: path=/, SameSite=Lax,
+#   max-age 400d (expires 2028-01-19); localStorage/sessionStorage EMPTY
+#   (no tokens). FINDING SEC-02A-009: httpOnly=false and secure=false —
+#   @supabase/ssr v0.12.7 DEFAULT_COOKIE_OPTIONS (node_modules source:
+#   path, sameSite lax, httpOnly:false, maxAge 400d); browser flow cannot
+#   set HttpOnly. Accepted risk w/ remediation path in doc 11.
+#
+# G09 hosted — distinct-identity REST-with-JWT matrix
+#   (scripts/acceptance-rest-matrix.sh,39/39 PASS):
+#   see hosted-rest-matrix.log —4 identities (anon key, non-staff, AUDITOR,
+#   SUPER_ADMIN): catalogue reads, staff/role/audit/inventory RLS counts,
+#   RPC has_staff_permission + staff_permission_keys (0/9/17/denied),
+#   client write denials on admin tables (403), guest checkout creates
+#   pending order + item (201), injection into confirmed order DENIED
+#   (42501), creating confirmed order DENIED, guest cannot read own orders
+#   (by design), auditor reads both orders.
+#   Plus anon REST matrix14/14 (hosted-migration-apply.txt G04 section).
+#   NOTE: this PostgREST maps SQLSTATE42501 to HTTP401 (not403) — denials
+#   verified by response body ("permission denied"/"violates row-level
+#   security policy").
+#
+# G20 — hosted end-to-end chain: GoTrue password grant (real login form in
+#   Playwright) -> session cookie -> server getCurrentStaff -> RLS-backed
+#   dashboard data -> logout/revocation -> same identities' JWTs through
+#   PostgREST/RLS matrix. Chain green (G06+G09 above).
+#
+# REGRESSIONS FOUND AND FIXED DURING THE RUN:
+#   SEC-02A-008 (MEDIUM, fixed same day): getCurrentStaff PostgREST embed
+#   `staff_role_assignments(staff_roles(name))` ambiguous — two FKs to
+#   staff_profiles (staff_profile_id + assigned_by, migration0003) ->
+#   PGRST201 -> AccessDenied for every staff login on hosted. Fix: FK hint
+#   `!staff_role_assignments_staff_profile_id_fkey` in src/lib/admin/auth.ts.
+#   Verified by live login (dashboard renders) + curl before/after.
+#   This class of defect was unreachable in local testing (SQL harness, no
+#   PostgREST) — exactly what hosted acceptance exists to catch.
+#
+# RE-RUNS AFTER THE FIX (all green):
+#   lint0, tsc0, unit29/29, build OK,
+#   storefront e2e16/16 (against hosted data),
+#   admin e2e8/8 (dedicated unconfigured rebuild, log:
+#   admin-e2e-unconfigured-rerun.log — NEXT_PUBLIC_* is inlined at build,
+#   so unconfigured mode requires a build without .env.local),
+#   acceptance-hosted19/19 on the final build.
+#
+# NOT COVERED (out of scope, unchanged): Vercel production deployment of
+# the feature branch (GitHub push still credential-blocked; no-deploy
+# constraint), production-domain cookie flags (Secure over https://vercel).

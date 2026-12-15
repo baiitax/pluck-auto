@@ -1,6 +1,6 @@
 # 09 — SUPER_ADMIN Bootstrap & Authentication Validation (Phase 02A.2)
 
-**Overall status: BLOCKED (hosted)** — every item that requires a hosted Supabase project (GoTrue, cookies, live sessions) is blocked by the free-plan project limit (doc 07 §2). This document records the exact procedures, what was validated locally, and what remains blocked. Nothing was faked to fill the gaps.
+**Overall status: EXECUTED (hosted, 2026-12-15)** — all B-items below were executed against the Supabase project connected to Vercel `pluck-auto` (`dawakin-kudu-ems` / `ofawvngsneatjwjmiust`, user-authorized target). The §1 table is retained as the pre-execution record of what was blocked and why; **§4 is the execution addendum with results**. Nothing was faked to fill the gaps.
 
 ## 1. BLOCKED items (hosted-only)
 
@@ -32,3 +32,30 @@
 No real authentication session, cookie, or GoTrue round-trip was executed in this phase, because no hosted project could be created. **Authentication gates G05–G07 and G20 are BLOCKED (doc 12).** Local evidence proves the surrounding surfaces behave correctly (redirects, honest unconfigured states, database-level denial of self-registration) but does **not** prove token issuance, expiry, or cookie behaviour.
 
 Unblock path: free one Supabase free-plan slot (user decision) → resume B1–B6 in this order → then re-run acceptance (doc 12).
+
+## 4. Execution addendum (2026-12-15) — supersedes §1/§3
+
+The user selected the Supabase project already connected to Vercel
+(`dawakin-kudu-ems` / `ofawvngsneatjwjmiust`) as the target, so the free-plan
+slot problem never applied; B1 was satisfied by that project's existing
+identity. All items executed; evidence under `docs/phase-02/evidence/`.
+
+| # | Item | Result | Evidence |
+| --- | --- | --- | --- |
+| B1 | Project identity recorded | **EXECUTED** — ref `ofawvngsneatjwjmiust`, us-east-1, API `https://ofawvngsneatjwjmiust.supabase.co`, ACTIVE_HEALTHY, PG 17.12 | `hosted-migration-apply.txt` |
+| B2 | Migration chain on hosted | **EXECUTED** — history `0000_init`, `0001_append_only_audit_logs` (pre-existing) + `0001`–`0006` (20261215165358→165712), rollback-on-failure, no errors | `hosted-migration-apply.txt` |
+| B3 | SUPER_ADMIN bootstrap (synthetic) | **EXECUTED** — SQL path (`auth.users` insert with `extensions.crypt()` + identities + profile + assignment); identities `superadmin@`, `nonstaff@`, `auditor@` `pluck-auto.test` in `.secrets/acceptance.env` (gitignored); verify: SUPER_ADMIN, 17 permissions, non-staff 0 profiles/0 permissions | `hosted-acceptance-run.txt` |
+| B4 | Login tests | **EXECUTED — 19/19 PASS**: unauth redirect + deep links, configured surface, no registration, no prefill, invalid password & unknown email rejected (GoTrue `400 invalid_credentials`, generic UI error), valid login → `/admin`, dashboard renders, logout clears cookies, session reuse after logout rejected, expired session rejected (revoked refresh), zero page errors. Prerequisite: hosted Email provider was disabled (422) → enabled via `update_auth_config` (documented in evidence) | `hosted-auth-session-tests.log` |
+| B5 | Cookie inspection | **EXECUTED**: `sb-ofawvngsneatjwjmiust-auth-token`, path=/, SameSite=Lax, max-age 400d; localStorage/sessionStorage contain no tokens. **Finding SEC-02A-009**: `httpOnly=false`, `secure=false` — `@supabase/ssr` v0.12.7 `DEFAULT_COOKIE_OPTIONS` (browser flow cannot set HttpOnly); accepted risk with remediation notes in doc 11 | `hosted-auth-session-tests.log`, `hosted-acceptance-run.txt` |
+| B6 | REST-with-JWT matrix | **EXECUTED — anon 14/14 + distinct identities 39/39 PASS** (anon / non-staff / AUDITOR / SUPER_ADMIN): catalogue, staff/role/audit/inventory RLS, RPC permission helpers (0/9/17/denied), write denials, guest checkout, closed-order injection denied (42501). Service-role key used only server-side; never in browser or evidence files | `hosted-rest-matrix.log`, `hosted-migration-apply.txt` |
+
+Regression found and fixed during execution: **SEC-02A-008** — the
+`getCurrentStaff()` PostgREST embed was ambiguous (two FKs from
+`staff_role_assignments` to `staff_profiles`) and denied every staff login on
+hosted with PGRST201; fixed with an FK hint in `src/lib/admin/auth.ts`,
+re-verified live. See `hosted-acceptance-run.txt`.
+
+Scope note: B4/B5 ran against a production build of the app whose Supabase
+env points at the hosted project (GoTrue/PostgREST/DB all hosted). The
+Vercel deployment itself was not touched (no deploy; GitHub push still
+credential-blocked).

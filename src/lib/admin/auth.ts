@@ -103,8 +103,13 @@ export async function getCurrentStaff(): Promise<StaffAuthResult> {
   try {
     const { data, error } = await supabase
       .from("staff_profiles")
+      // FK hint is mandatory: staff_role_assignments holds TWO foreign keys
+      // to staff_profiles (staff_profile_id + assigned_by, migration 0003).
+      // Without the hint PostgREST rejects the embed with PGRST201
+      // ("more than one relationship was found") — found by the hosted
+      // acceptance run (docs/phase-02/evidence/hosted-auth-session-tests.log).
       .select(
-        "id, full_name, email, is_active, staff_role_assignments(staff_roles(name))",
+        "id, full_name, email, is_active, staff_role_assignments!staff_role_assignments_staff_profile_id_fkey(staff_roles(name))",
       )
       .eq("auth_user_id", userId!)
       .maybeSingle();

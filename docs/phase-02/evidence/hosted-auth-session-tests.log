@@ -1,0 +1,23 @@
+PASS  G06.1 unauth /admin redirects to /admin/login with next — http://localhost:3000/admin/login?next=%2Fadmin
+PASS  G06.2 deep admin links gated (5/5) — 5/5
+PASS  G06.3 configured sign-in form rendered
+PASS  G06.4 no registration control on login
+PASS  G06.5 no pre-filled credentials
+PASS  G06.6 invalid password rejected by GoTrue (400/invalid credentials) — http=400 {"code":"invalid_credentials","message":"Invalid login credentials"}
+PASS  G06.6 invalid password shows generic UI error — Invalid email or password.
+PASS  G06.7 unknown email rejected by GoTrue (400/invalid credentials) — http=400 {"code":"invalid_credentials","message":"Invalid login credentials"}
+PASS  G06.7 unknown email shows generic UI error — Invalid email or password.
+PASS  G06.8 valid credentials → authenticated /admin — http://localhost:3000/admin
+PASS  G06.9 SUPER_ADMIN dashboard renders — title="Dashboard · Pluck Admin"
+PASS  G06.10 authenticated shell (sign-out control)
+PASS  G07.1 session cookie(s) present (auth-token) — sb-ofawvngsneatjwjmiust-auth-token
+NOTE  G07.2 cookie flags observed — sb-ofawvngsneatjwjmiust-auth-token{httpOnly=false,secure=false,sameSite=Lax,path=/,expires=2028-01-19T17:47:05.731Z}
+PASS  G07.3 cookie path=/ and SameSite=Lax
+NOTE  G07.4 HttpOnly attribute — false — @supabase/ssr DEFAULT_COOKIE_OPTIONS sets httpOnly:false by design (browser storage flow); recorded as finding, see evidence
+PASS  G07.5 no tokens in localStorage/sessionStorage — ls=[] ss=[]
+PASS  G06.11 logout clears session cookies — 0 auth cookie(s) remain
+PASS  G06.12a session reuse after logout rejected — http://localhost:3000/admin/login
+PASS  G06.13 expired session → redirect to login (revoked refresh rejected) — http://localhost:3000/admin/login
+PASS  no uncaught page errors
+
+SUMMARY  pass=19 fail=0 note=2

@@ -1,0 +1,75 @@
+# Phase 02A — HOSTED migration & verification evidence
+# Executed 2026-12-15 via Supabase connector against the project connected to
+# the Vercel project pluck-auto (user-confirmed target via ask_user).
+#
+# G01 staging identity
+#   name:   dawakin-kudu-ems
+#   ref:    ofawvngsneatjwjmiust
+#   region: us-east-1  |  plan: free  |  Postgres: 17.12.0.002
+#   API:    https://ofawvngsneatjwjmiust.supabase.co
+#   org:    vercel_icfg_WVIhOIYTxRFrlvP0GZNXeALG
+#   status: ACTIVE_HEALTHY
+#   NOTE: hosts a pre-existing unrelated app (election results) — pre-migration
+#   schema snapshot: hosted-pre-migration-snapshot.txt. No table-name overlap.
+#
+# G02 migration history after apply (supabase_migrations.schema_migrations)
+#   20261214111503 0000_init                          (pre-existing)
+#   20261214111510 0001_append_only_audit_logs        (pre-existing)
+#   20261215165358 0001_initial_schema                (Pluck)
+#   20261215165451 0002_seed_catalogue                (Pluck)
+#   20261215165605 0003_admin_security_foundation     (Pluck)
+#   20261215165646 0004_has_staff_permission_anon_execute (Pluck)
+#   20261215165657 0005_audit_log_read_policy         (Pluck)
+#   20261215165712 0006_order_items_guard_and_grants  (Pluck)
+#   All six created via create_migration (rollback-on-failure), no errors.
+#
+# G03 hosted schema verification — 20/20 checks PASS
+#   01_admin_tables                          5
+#   02_rls_disabled_among_our_27             0      (all 27 enabled)
+#   03_admin_primary_keys                    5
+#   04_admin_indexes                         8
+#   05_anon_can_execute_has_staff_permission true
+#   06_anon_can_execute_staff_permission_keys false  (denied, as designed)
+#   07_anon_helper_returns_false             true
+#   08_audit_append_only_trigger             true
+#   09_client_write_grants_on_admin_tables   0
+#   10_role_permissions_total                69
+#   11_staff_roles_total                     9
+#   12_seed_products                         9
+#   13_seed_fitments                         8
+#   14_seed_identifiers                      12
+#   15_seed_media                            8
+#   16_seed_supplier_products                9
+#   17_their_tables_intact                   9      (pre-existing app unharmed)
+#   18_key_policies_present                  true
+#   19_security_definer_helpers_pinned       4
+#   20_public_policies_total                 36
+#   Plus: full DO-block verification (12 checks incl. anon role-switch probes)
+#   completed without exception.
+#
+# Service health (get_project_health): auth (GoTrue v2.199.0), db, rest,
+# storage, realtime — all ACTIVE_HEALTHY.
+#
+# G04 + G09 hosted (anon) — REST-with-JWT matrix 14/14 PASS
+#   GET /rest/v1/products              200  9 rows  (public catalogue)
+#   GET /rest/v1/product_categories    200  8 rows  (public)
+#   GET /rest/v1/staff_profiles        200  0 rows  (RLS)
+#   GET /rest/v1/staff_roles           200  0 rows  (RLS)
+#   GET /rest/v1/role_permissions      200  0 rows  (RLS)
+#   GET /rest/v1/audit_logs            200  0 rows  (RLS)
+#   GET /rest/v1/orders                200  0 rows  (RLS)
+#   GET /rest/v1/order_items           200  0 rows  (RLS)
+#   GET /rest/v1/quotes                200  0 rows  (RLS)
+#   GET /rest/v1/supplier_products     200  0 rows  (RLS)
+#   GET /rest/v1/supplier_price_history 200 0 rows  (RLS)
+#   GET /rest/v1/inventory_balances    200  0 rows  (RLS)
+#   GET /rest/v1/compatibility_requests 200 0 rows  (RLS)
+#   GET /rest/v1/customer_profiles     200  0 rows  (RLS)
+#   GET /rest/v1/ (no apikey)          401  (key required, as expected)
+#   Anon key used is the public legacy anon key (client-public by design);
+#   service-role/secret keys never used in probes and not stored here.
+#
+# STILL OPEN (not cleared by this run): G05 SUPER_ADMIN bootstrap,
+# G06 real auth tests, G07 cookie inspection, G09 authenticated-with-real-JWT
+# portions, G20 full GoTrue->REST->RLS end-to-end. Overall Phase 02A
+# acceptance remains BLOCKED until those execute.

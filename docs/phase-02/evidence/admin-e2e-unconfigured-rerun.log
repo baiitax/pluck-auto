@@ -1,0 +1,10 @@
+PASS  unauthenticated /admin redirects to login — http://localhost:3000/admin/login?next=%2Fadmin
+PASS  all admin deep links redirect when unauthenticated
+PASS  login shows database-connection warning when unconfigured
+PASS  no public registration control on login
+PASS  no hardcoded/default credentials pre-filled
+PASS  storefront keeps its own header/navigation
+PASS  admin screens do not render storefront cart/chrome
+PASS  no uncaught page errors on admin screens
+
+8/8 admin checks passed

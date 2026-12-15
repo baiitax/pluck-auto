@@ -1,5 +1,7 @@
 # 12A — Phase 02B Prerequisite Gap Report
 
+**SUPERSEDED (2026-12-15):** doc 12 was re-issued **ACCEPTED (20/20)** after the hosted acceptance run — this gap report is retained as the historical record of the blocked state it documented. Phase 02B is un-gated per doc 12's authorization section.
+
 **Date:** 2026-12-14 · **Branch:** `feature/phase-02-admin-foundation` @ `f4551c0` (tree clean) · **Requested milestone:** Phase 02B — B2B Buyer Verification & Business Approval
 
 ## 1. Purpose

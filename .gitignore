@@ -60,3 +60,6 @@ yarn-error.log*
 
 # local RLS validation cluster (throwaway)
 /.rls-pgdata/
+
+# non-tracked secrets (acceptance test credentials)
+.secrets/

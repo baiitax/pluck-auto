@@ -1,0 +1,50 @@
+tokens: nonstaff=776 auditor=775 admin=779 (len)
+== A. catalogue reads (public by design) ==
+PASS  anon products=9 — 9
+PASS  nonstaff products=9 — 9
+PASS  auditor products=9 — 9
+PASS  admin products=9 — 9
+== B. staff_profiles RLS (self or staff.read) ==
+PASS  anon staff_profiles=0 — 0
+PASS  nonstaff staff_profiles=0 — 0
+PASS  auditor staff_profiles=2 — 2
+PASS  admin staff_profiles=2 — 2
+== C. role_permissions RLS (active staff) ==
+PASS  anon role_permissions=0 — 0
+PASS  nonstaff role_permissions=0 — 0
+PASS  auditor role_permissions=69 — 69
+PASS  admin role_permissions=69 — 69
+== D. audit_logs RLS (audit.read only) ==
+PASS  anon audit_logs=0 — 0
+PASS  nonstaff audit_logs=0 — 0
+PASS  auditor audit_logs=1 — 1
+PASS  admin audit_logs=1 — 1
+== E. inventory_balances RLS (inventory.read) ==
+PASS  anon inventory=0 — 0
+PASS  nonstaff inventory=0 — 0
+PASS  auditor inventory=1 — 1
+PASS  admin inventory=1 — 1
+== F. permission helper RPCs (distinct identities) ==
+PASS  anon rpc has_staff_permission(products.read)=false — false|200
+PASS  nonstaff rpc has_staff_permission(staff.manage)=false — false|200
+PASS  auditor rpc has_staff_permission(audit.read)=true — true|200
+PASS  auditor rpc has_staff_permission(staff.manage)=false — false|200
+PASS  admin rpc has_staff_permission(staff.manage)=true — true|200
+PASS  anon rpc staff_permission_keys denied — 401 (42501 permission denied)
+PASS  nonstaff rpc staff_permission_keys=0 — []
+PASS  auditor rpc staff_permission_keys=9 — 9
+PASS  admin rpc staff_permission_keys=17 — 17
+== G. client write denials on admin tables ==
+PASS  nonstaff POST staff_role_assignments denied — 403
+PASS  admin POST staff_profiles denied — 403
+PASS  admin POST audit_logs denied — 403
+== H. order lifecycle + injection guard ==
+PASS  anon creates pending order — 201
+PASS  auditor resolves fixture order ids — ok
+PASS  anon adds item to OPEN order (checkout) — 201
+PASS  anon injection into CONFIRMED order denied — denied (http=401, SQLSTATE 42501/ grant denial)
+PASS  anon creating CONFIRMED order denied — denied (http=401, SQLSTATE 42501/ grant denial)
+PASS  anon reads own guest orders=0 (by design) — 0
+PASS  auditor reads both orders=2 — 2
+
+SUMMARY  pass=39 fail=0

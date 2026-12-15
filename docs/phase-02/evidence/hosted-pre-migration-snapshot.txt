@@ -1,0 +1,27 @@
+# Pre-migration snapshot — target: dawakin-kudu-ems (ofawvngsneatjwjmiust)
+# Captured before applying Pluck chain 0001-0006 (user-authorized target,
+# confirmed via ask_user 2026-12-15). Read-only inspection.
+#
+# Project: ACTIVE_HEALTHY, us-east-1, Postgres 17.12.0.002
+# Org: vercel_icfg_WVIhOIYTxRFrlvP0GZNXeALG
+# Connected to Vercel project pluck-auto (prj_80AFrNkzJiz4isPOWZDsScppMgfp)
+#   via Supabase Marketplace integration (18 store-locked env vars).
+#
+# IMPORTANT: this database hosts an EXISTING unrelated application
+# (election results management). Schema snapshotted for rollback reference.
+# Existing migration history:
+#   20261214111503 0000_init
+#   20261214111510 0001_append_only_audit_logs
+#
+# Existing public tables (9) + columns:
+# election_config(id:int, election_title:varchar, election_type:varchar, parties:jsonb, updated_at:timestamptz)
+# idempotency_keys(id:bigint, idempotency_key:uuid, user_id:uuid, method:varchar, path:varchar, status_code:int, response_body:jsonb, created_at:timestamptz, request_hash:text)
+# incidents(id:bigint, client_request_id:uuid, pu_id:int, user_id:uuid, category:varchar, severity:varchar, description:text, media_key:text, lat:float8, lng:float8, status:varchar, resolution_note:text, client_timestamp:timestamptz, created_at:timestamptz, updated_at:timestamptz)
+# polling_units(id:int, ward_id:int, pu_code:varchar, name:varchar, registered_voters:int, lat:float8, lng:float8)  [~240 rows]
+# pu_checkins(id:bigint, client_request_id:uuid, pu_id:int, user_id:uuid, milestone:varchar, client_timestamp:timestamptz, synced_at:timestamptz, lat:float8, lng:float8)
+# pu_results(id:int, client_request_id:uuid, pu_id:int, submitted_by:uuid, accredited_voters:int, valid_votes:int, rejected_votes:int, party_votes:jsonb, ec8a_media_key:text, client_timestamp:timestamptz, lat:float8, lng:float8, verification_status:varchar, irev_status:varchar, flags:jsonb, verified_by:uuid, verified_at:timestamptz, verification_note:text, created_at:timestamptz, updated_at:timestamptz)
+# result_audit_logs(id:bigint, pu_id:int, result_id:int, actor_id:uuid, action:varchar, previous_payload:jsonb, new_payload:jsonb, note:text, created_at:timestamptz)
+# users(id:uuid, full_name:varchar, phone:varchar, pin_hash:text, role:varchar, assigned_pu_id:int, assigned_ward_id:int, failed_attempts:int, locked_until:timestamptz, is_active:boolean, created_at:timestamptz)
+# wards(id:int, ward_code:varchar, name:varchar, priority:varchar)
+#
+# Name-collision check vs Pluck 0001-0006 table set: NO OVERLAP (verified).
