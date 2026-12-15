@@ -1,13 +1,13 @@
-Phase 02A.3 local RLS validation — 2026-12-14T18:27:46.988Z
+Phase 02A.3 local RLS validation — 2026-12-15T19:52:11.327Z
 PostgreSQL data dir: /home/user/.rls-pgdata (throwaway)
 
 ── embedded PostgreSQL started
 
 === PHASE A: shim + migrations 0001–0003 ===
-── local shim: APPLIED (183ms)
-── 0001_initial_schema: APPLIED (1385ms)
-── 0002_seed_catalogue: APPLIED (158ms)
-── 0003_admin_security_foundation: APPLIED (265ms)
+── local shim: APPLIED (168ms)
+── 0001_initial_schema: APPLIED (753ms)
+── 0002_seed_catalogue: APPLIED (107ms)
+── 0003_admin_security_foundation: APPLIED (215ms)
 psql:/home/user/supabase/migrations/0003_admin_security_foundation.sql:21: NOTICE:  extension "pgcrypto" already exists, skipping
 psql:/home/user/supabase/migrations/0003_admin_security_foundation.sql:261: NOTICE:  policy "staff_profiles_self_read" for relation "staff_profiles" does not exist, skipping
 psql:/home/user/supabase/migrations/0003_admin_security_foundation.sql:265: NOTICE:  policy "staff_profiles_admin_read" for relation "staff_profiles" does not exist, skipping
@@ -16,203 +16,203 @@ psql:/home/user/supabase/migrations/0003_admin_security_foundation.sql:275: NOTI
 psql:/home/user/supabase/migrations/0003_admin_security_foundation.sql:281: NOTICE:  policy "staff_assignments_admin_read" for relation "staff_role_assignments" does not exist, skipping
 psql:/home/user/supabase/migrations/0003_admin_security_foundation.sql:287: NOTICE:  policy "role_permissions_active_read" for relation "role_permissions" does not exist, skipping
 psql:/home/user/supabase/migrations/0003_admin_security_foundation.sql:305: NOTICE:  trigger "audit_logs_append_only" for relation "audit_logs" does not exist, skipping
-── 0004_has_staff_permission_anon_execute (functional: anon catalogue/checkout): APPLIED (98ms)
+── 0004_has_staff_permission_anon_execute (functional: anon catalogue/checkout): APPLIED (50ms)
 ── seed snapshot: 9 products
 ── suite result: exit=3 failId=T13.5 passes=35
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T11.1 anon reads published/awaiting products (9)
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T11.2 anon reads product categories (8)
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T11.3 anon reads product brands (12)
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T11.4 anon reads vehicle makes (12)
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T11.5 anon reads product media (8)
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T11.6 anon cannot read draft products
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T11.7 anon cannot read supplier SKU identifiers
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T11.8 anon still reads public part numbers (4)
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T11.9 anon cannot read supplier product mappings
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T11.10 anon cannot read supplier cost/price history
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T11.11 anon cannot read Pluck inventory
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T11.12 anon reads supplier display names only (1)
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T11.13 ordinary authenticated reads published catalogue (9)
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T11.14 ordinary authenticated cannot read supplier cost
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T11.15 ordinary authenticated cannot read drafts
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T12.1 anon cannot read staff profiles
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T12.2 anon cannot read role assignments
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T12.3 anon cannot read role permissions
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T12.4 ordinary authenticated cannot read staff profiles
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T12.5 ordinary authenticated cannot read role assignments
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T12.6 ordinary authenticated cannot insert role assignments
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T12.7 ordinary authenticated cannot update role assignments (denied)
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T12.8 ordinary authenticated cannot delete privileged assignments (denied)
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T12.9 ordinary authenticated cannot create staff profiles
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T12.10 staff reads own profile
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T12.11 staff without staff.read cannot read other staff
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T12.12 staff.read holder reads staff roster (6)
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T12.13 inactive staff gains no permissions (drafts hidden)
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T12.14 forged JWT role claim grants nothing (PG role governs)
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T12.15 forged JWT role claim cannot read staff data
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T2 anon cannot read audit logs
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T13.1 anon cannot insert audit rows
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T13.2 anon cannot truncate audit_logs
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T13.3 ordinary authenticated cannot read audit logs
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T13.4 staff without audit.read cannot read audit logs
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: ERROR:  FAIL T13.5 authorized auditor cannot read audit logs (policy missing)
-CONTEXT:  PL/pgSQL function inline_code_block line 335 at RAISE
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T11.1 anon reads published/awaiting products (9)
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T11.2 anon reads product categories (8)
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T11.3 anon reads product brands (12)
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T11.4 anon reads vehicle makes (12)
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T11.5 anon reads product media (8)
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T11.6 anon cannot read draft products
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T11.7 anon cannot read supplier SKU identifiers
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T11.8 anon still reads public part numbers (4)
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T11.9 anon cannot read supplier product mappings
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T11.10 anon cannot read supplier cost/price history
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T11.11 anon cannot read Pluck inventory
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T11.12 anon reads supplier display names only (1)
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T11.13 ordinary authenticated reads published catalogue (9)
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T11.14 ordinary authenticated cannot read supplier cost
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T11.15 ordinary authenticated cannot read drafts
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T12.1 anon cannot read staff profiles
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T12.2 anon cannot read role assignments
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T12.3 anon cannot read role permissions
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T12.4 ordinary authenticated cannot read staff profiles
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T12.5 ordinary authenticated cannot read role assignments
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T12.6 ordinary authenticated cannot insert role assignments
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T12.7 ordinary authenticated cannot update role assignments (denied)
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T12.8 ordinary authenticated cannot delete privileged assignments (denied)
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T12.9 ordinary authenticated cannot create staff profiles
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T12.10 staff reads own profile
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T12.11 staff without staff.read cannot read other staff
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T12.12 staff.read holder reads staff roster (6)
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T12.13 inactive staff gains no permissions (drafts hidden)
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T12.14 forged JWT role claim grants nothing (PG role governs)
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T12.15 forged JWT role claim cannot read staff data
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T2 anon cannot read audit logs
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T13.1 anon cannot insert audit rows
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T13.2 anon cannot truncate audit_logs
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T13.3 ordinary authenticated cannot read audit logs
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T13.4 staff without audit.read cannot read audit logs
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: ERROR:  FAIL T13.5 authorized auditor cannot read audit logs (policy missing)
+CONTEXT:  PL/pgSQL function inline_code_block line 345 at RAISE
 ✔ red-1 observed exactly as expected (SEC-02A-001)
 
 === PHASE B: + migration 0005 (audit read policy) ===
-── 0005_audit_log_read_policy: APPLIED (41ms)
+── 0005_audit_log_read_policy: APPLIED (44ms)
 psql:/home/user/supabase/migrations/0005_audit_log_read_policy.sql:21: NOTICE:  policy "audit_logs_staff_read" for relation "audit_logs" does not exist, skipping
 ── suite result: exit=3 failId=T14.15 passes=57
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T11.1 anon reads published/awaiting products (9)
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T11.2 anon reads product categories (8)
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T11.3 anon reads product brands (12)
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T11.4 anon reads vehicle makes (12)
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T11.5 anon reads product media (8)
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T11.6 anon cannot read draft products
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T11.7 anon cannot read supplier SKU identifiers
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T11.8 anon still reads public part numbers (4)
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T11.9 anon cannot read supplier product mappings
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T11.10 anon cannot read supplier cost/price history
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T11.11 anon cannot read Pluck inventory
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T11.12 anon reads supplier display names only (1)
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T11.13 ordinary authenticated reads published catalogue (9)
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T11.14 ordinary authenticated cannot read supplier cost
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T11.15 ordinary authenticated cannot read drafts
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T12.1 anon cannot read staff profiles
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T12.2 anon cannot read role assignments
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T12.3 anon cannot read role permissions
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T12.4 ordinary authenticated cannot read staff profiles
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T12.5 ordinary authenticated cannot read role assignments
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T12.6 ordinary authenticated cannot insert role assignments
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T12.7 ordinary authenticated cannot update role assignments (denied)
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T12.8 ordinary authenticated cannot delete privileged assignments (denied)
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T12.9 ordinary authenticated cannot create staff profiles
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T12.10 staff reads own profile
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T12.11 staff without staff.read cannot read other staff
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T12.12 staff.read holder reads staff roster (6)
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T12.13 inactive staff gains no permissions (drafts hidden)
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T12.14 forged JWT role claim grants nothing (PG role governs)
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T12.15 forged JWT role claim cannot read staff data
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T2 anon cannot read audit logs
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T13.1 anon cannot insert audit rows
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T13.2 anon cannot truncate audit_logs
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T13.3 ordinary authenticated cannot read audit logs
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T13.4 staff without audit.read cannot read audit logs
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T13.5 authorized auditor reads audit logs (1)
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T13.6 staff cannot update audit rows (write grant revoked)
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T13.7 staff cannot delete audit rows (write grant revoked)
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T13.8 staff cannot truncate audit_logs
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T13.9 append-only trigger cannot be dropped by staff
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T13.10 append-only trigger cannot be disabled by staff
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T13.11 append-only holds even for the table owner (app-level trust boundary documented)
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T14.1 anon cannot read orders
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T14.2 anon cannot read quotes
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T14.3 anon can insert pre-confirmation order (storefront checkout)
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T14.3b anon can submit a quote request (storefront quote flow)
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T14.4 anon cannot insert orders in commercial states (confirmed/paid/shipped/delivered/cancelled)
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T14.5 order item without an open parent order rejected
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T14.6 ordinary authenticated cannot read orders
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T14.7 ordinary authenticated cannot read quotes
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T14.8 ordinary authenticated cannot read compatibility requests
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T14.9 ordinary authenticated cannot update orders (0 rows)
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T14.10 customer reads their own order
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T14.11 customer cannot read other orders
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T14.12 staff without orders.read cannot read orders
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T14.13 ORDER_MANAGER reads orders (5)
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T14.14 ORDER_MANAGER reads quotes (1)
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: ERROR:  FAIL T14.15 anon injected items into a confirmed order
-CONTEXT:  PL/pgSQL function inline_code_block line 503 at RAISE
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T11.1 anon reads published/awaiting products (9)
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T11.2 anon reads product categories (8)
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T11.3 anon reads product brands (12)
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T11.4 anon reads vehicle makes (12)
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T11.5 anon reads product media (8)
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T11.6 anon cannot read draft products
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T11.7 anon cannot read supplier SKU identifiers
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T11.8 anon still reads public part numbers (4)
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T11.9 anon cannot read supplier product mappings
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T11.10 anon cannot read supplier cost/price history
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T11.11 anon cannot read Pluck inventory
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T11.12 anon reads supplier display names only (1)
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T11.13 ordinary authenticated reads published catalogue (9)
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T11.14 ordinary authenticated cannot read supplier cost
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T11.15 ordinary authenticated cannot read drafts
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T12.1 anon cannot read staff profiles
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T12.2 anon cannot read role assignments
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T12.3 anon cannot read role permissions
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T12.4 ordinary authenticated cannot read staff profiles
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T12.5 ordinary authenticated cannot read role assignments
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T12.6 ordinary authenticated cannot insert role assignments
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T12.7 ordinary authenticated cannot update role assignments (denied)
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T12.8 ordinary authenticated cannot delete privileged assignments (denied)
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T12.9 ordinary authenticated cannot create staff profiles
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T12.10 staff reads own profile
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T12.11 staff without staff.read cannot read other staff
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T12.12 staff.read holder reads staff roster (6)
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T12.13 inactive staff gains no permissions (drafts hidden)
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T12.14 forged JWT role claim grants nothing (PG role governs)
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T12.15 forged JWT role claim cannot read staff data
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T2 anon cannot read audit logs
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T13.1 anon cannot insert audit rows
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T13.2 anon cannot truncate audit_logs
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T13.3 ordinary authenticated cannot read audit logs
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T13.4 staff without audit.read cannot read audit logs
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T13.5 authorized auditor reads audit logs (1)
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T13.6 staff cannot update audit rows (write grant revoked)
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T13.7 staff cannot delete audit rows (write grant revoked)
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T13.8 staff cannot truncate audit_logs
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T13.9 append-only trigger cannot be dropped by staff
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T13.10 append-only trigger cannot be disabled by staff
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T13.11 append-only holds even for the table owner (app-level trust boundary documented)
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T14.1 anon cannot read orders
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T14.2 anon cannot read quotes
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T14.3 anon can insert pre-confirmation order (storefront checkout)
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T14.3b anon can submit a quote request (storefront quote flow)
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T14.4 anon cannot insert orders in commercial states (confirmed/paid/shipped/delivered/cancelled)
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T14.5 order item without an open parent order rejected
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T14.6 ordinary authenticated cannot read orders
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T14.7 ordinary authenticated cannot read quotes
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T14.8 ordinary authenticated cannot read compatibility requests
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T14.9 ordinary authenticated cannot update orders (0 rows)
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T14.10 customer reads their own order
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T14.11 customer cannot read other orders
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T14.12 staff without orders.read cannot read orders
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T14.13 ORDER_MANAGER reads orders (5)
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T14.14 ORDER_MANAGER reads quotes (1)
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: ERROR:  FAIL T14.15 anon injected items into a confirmed order
+CONTEXT:  PL/pgSQL function inline_code_block line 513 at RAISE
 ✔ red-2 observed exactly as expected (SEC-02A-002)
 
 === PHASE C: + migration 0006 (order guard + grants) ===
-── 0006_order_items_guard_and_grants: APPLIED (465ms)
+── 0006_order_items_guard_and_grants: APPLIED (50ms)
 ── suite result: exit=0 passes=86 allPassed=true
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T11.1 anon reads published/awaiting products (9)
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T11.2 anon reads product categories (8)
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T11.3 anon reads product brands (12)
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T11.4 anon reads vehicle makes (12)
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T11.5 anon reads product media (8)
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T11.6 anon cannot read draft products
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T11.7 anon cannot read supplier SKU identifiers
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T11.8 anon still reads public part numbers (4)
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T11.9 anon cannot read supplier product mappings
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T11.10 anon cannot read supplier cost/price history
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T11.11 anon cannot read Pluck inventory
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T11.12 anon reads supplier display names only (1)
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T11.13 ordinary authenticated reads published catalogue (9)
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T11.14 ordinary authenticated cannot read supplier cost
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T11.15 ordinary authenticated cannot read drafts
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T12.1 anon cannot read staff profiles
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T12.2 anon cannot read role assignments
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T12.3 anon cannot read role permissions
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T12.4 ordinary authenticated cannot read staff profiles
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T12.5 ordinary authenticated cannot read role assignments
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T12.6 ordinary authenticated cannot insert role assignments
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T12.7 ordinary authenticated cannot update role assignments (denied)
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T12.8 ordinary authenticated cannot delete privileged assignments (denied)
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T12.9 ordinary authenticated cannot create staff profiles
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T12.10 staff reads own profile
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T12.11 staff without staff.read cannot read other staff
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T12.12 staff.read holder reads staff roster (6)
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T12.13 inactive staff gains no permissions (drafts hidden)
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T12.14 forged JWT role claim grants nothing (PG role governs)
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T12.15 forged JWT role claim cannot read staff data
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T2 anon cannot read audit logs
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T13.1 anon cannot insert audit rows
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T13.2 anon cannot truncate audit_logs
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T13.3 ordinary authenticated cannot read audit logs
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T13.4 staff without audit.read cannot read audit logs
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T13.5 authorized auditor reads audit logs (1)
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T13.6 staff cannot update audit rows (write grant revoked)
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T13.7 staff cannot delete audit rows (write grant revoked)
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T13.8 staff cannot truncate audit_logs
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T13.9 append-only trigger cannot be dropped by staff
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T13.10 append-only trigger cannot be disabled by staff
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T13.11 append-only holds even for the table owner (app-level trust boundary documented)
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T14.1 anon cannot read orders
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T14.2 anon cannot read quotes
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T14.3 anon can insert pre-confirmation order (storefront checkout)
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T14.3b anon can submit a quote request (storefront quote flow)
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T14.4 anon cannot insert orders in commercial states (confirmed/paid/shipped/delivered/cancelled)
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T14.5 order item without an open parent order rejected
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T14.6 ordinary authenticated cannot read orders
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T14.7 ordinary authenticated cannot read quotes
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T14.8 ordinary authenticated cannot read compatibility requests
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T14.9 ordinary authenticated cannot update orders (0 rows)
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T14.10 customer reads their own order
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T14.11 customer cannot read other orders
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T14.12 staff without orders.read cannot read orders
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T14.13 ORDER_MANAGER reads orders (5)
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T14.14 ORDER_MANAGER reads quotes (1)
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T14.15 cannot inject order items into closed orders
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T14.16 checkout can attach items to an open pre-confirmation order
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T15.1 staff without suppliers.read cannot read supplier mappings
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T15.2 staff without suppliers.read cannot read supplier cost
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T15.3 staff without inventory.read cannot read inventory
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T15.4 staff cannot insert inventory rows
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T15.5 staff cannot update inventory (0 rows)
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T15.6 staff cannot mutate supplier price history (0 rows)
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T15.7 suppliers.read holder reads supplier mappings (9)
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T15.8 suppliers.read holder reads supplier price history (1)
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T15.9 no client role can change selling prices (0 rows) — admin pricing stays server-side
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T15.10 INVENTORY_MANAGER reads inventory (1)
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T16.1 anon executes has_staff_permission and gets false
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T16.2 anon executes is_active_staff and gets false
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T16.3 anon cannot execute staff_permission_keys
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T16.4 non-staff resolves no permissions (false)
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T16.5 non-staff is not active staff (false)
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T16.6 NULL permission input → false
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T16.7 malicious/malformed parameter → false (no dynamic SQL)
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T16.8 empty permission input → false
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T16.9 non-staff enumerates no permission keys
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T16.10/16.11 helper resolves matrix permissions correctly for limited staff
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T17.1 database seeds 65 role→permission grants (parity total)
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T17.2 AUDITOR has no mutating permissions in database
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T17.3 FINANCE_VIEWER has no pricing.approve in database
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T17.4 ADMIN lacks staff.manage in database
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T17.5/17.6 AUDITOR cannot mutate orders or roles (0 rows / denied)
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T17.7 FINANCE_VIEWER cannot change selling prices (0 rows)
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  PASS T17.8 ADMIN cannot assign SUPER_ADMIN (no client write path)
-psql:/home/user/supabase/tests/phase-02a-rls-test.sql:728: NOTICE:  ALL RLS SUITE TESTS PASSED
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T11.1 anon reads published/awaiting products (9)
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T11.2 anon reads product categories (8)
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T11.3 anon reads product brands (12)
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T11.4 anon reads vehicle makes (12)
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T11.5 anon reads product media (8)
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T11.6 anon cannot read draft products
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T11.7 anon cannot read supplier SKU identifiers
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T11.8 anon still reads public part numbers (4)
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T11.9 anon cannot read supplier product mappings
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T11.10 anon cannot read supplier cost/price history
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T11.11 anon cannot read Pluck inventory
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T11.12 anon reads supplier display names only (1)
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T11.13 ordinary authenticated reads published catalogue (9)
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T11.14 ordinary authenticated cannot read supplier cost
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T11.15 ordinary authenticated cannot read drafts
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T12.1 anon cannot read staff profiles
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T12.2 anon cannot read role assignments
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T12.3 anon cannot read role permissions
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T12.4 ordinary authenticated cannot read staff profiles
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T12.5 ordinary authenticated cannot read role assignments
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T12.6 ordinary authenticated cannot insert role assignments
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T12.7 ordinary authenticated cannot update role assignments (denied)
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T12.8 ordinary authenticated cannot delete privileged assignments (denied)
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T12.9 ordinary authenticated cannot create staff profiles
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T12.10 staff reads own profile
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T12.11 staff without staff.read cannot read other staff
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T12.12 staff.read holder reads staff roster (6)
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T12.13 inactive staff gains no permissions (drafts hidden)
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T12.14 forged JWT role claim grants nothing (PG role governs)
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T12.15 forged JWT role claim cannot read staff data
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T2 anon cannot read audit logs
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T13.1 anon cannot insert audit rows
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T13.2 anon cannot truncate audit_logs
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T13.3 ordinary authenticated cannot read audit logs
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T13.4 staff without audit.read cannot read audit logs
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T13.5 authorized auditor reads audit logs (1)
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T13.6 staff cannot update audit rows (write grant revoked)
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T13.7 staff cannot delete audit rows (write grant revoked)
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T13.8 staff cannot truncate audit_logs
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T13.9 append-only trigger cannot be dropped by staff
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T13.10 append-only trigger cannot be disabled by staff
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T13.11 append-only holds even for the table owner (app-level trust boundary documented)
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T14.1 anon cannot read orders
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T14.2 anon cannot read quotes
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T14.3 anon can insert pre-confirmation order (storefront checkout)
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T14.3b anon can submit a quote request (storefront quote flow)
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T14.4 anon cannot insert orders in commercial states (confirmed/paid/shipped/delivered/cancelled)
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T14.5 order item without an open parent order rejected
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T14.6 ordinary authenticated cannot read orders
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T14.7 ordinary authenticated cannot read quotes
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T14.8 ordinary authenticated cannot read compatibility requests
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T14.9 ordinary authenticated cannot update orders (0 rows)
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T14.10 customer reads their own order
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T14.11 customer cannot read other orders
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T14.12 staff without orders.read cannot read orders
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T14.13 ORDER_MANAGER reads orders (5)
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T14.14 ORDER_MANAGER reads quotes (1)
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T14.15 cannot inject order items into closed orders
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T14.16 checkout can attach items to an open pre-confirmation order
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T15.1 staff without suppliers.read cannot read supplier mappings
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T15.2 staff without suppliers.read cannot read supplier cost
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T15.3 staff without inventory.read cannot read inventory
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T15.4 staff cannot insert inventory rows
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T15.5 staff cannot update inventory (0 rows)
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T15.6 staff cannot mutate supplier price history (0 rows)
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T15.7 suppliers.read holder reads supplier mappings (9)
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T15.8 suppliers.read holder reads supplier price history (1)
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T15.9 no client role can change selling prices (0 rows) — admin pricing stays server-side
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T15.10 INVENTORY_MANAGER reads inventory (1)
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T16.1 anon executes has_staff_permission and gets false
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T16.2 anon executes is_active_staff and gets false
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T16.3 anon cannot execute staff_permission_keys
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T16.4 non-staff resolves no permissions (false)
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T16.5 non-staff is not active staff (false)
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T16.6 NULL permission input → false
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T16.7 malicious/malformed parameter → false (no dynamic SQL)
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T16.8 empty permission input → false
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T16.9 non-staff enumerates no permission keys
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T16.10/16.11 helper resolves matrix permissions correctly for limited staff
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T17.1 database seeds 65 role→permission grants (parity total)
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T17.2 AUDITOR has no mutating permissions in database
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T17.3 FINANCE_VIEWER has no pricing.approve in database
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T17.4 ADMIN lacks staff.manage in database
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T17.5/17.6 AUDITOR cannot mutate orders or roles (0 rows / denied)
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T17.7 FINANCE_VIEWER cannot change selling prices (0 rows)
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T17.8 ADMIN cannot assign SUPER_ADMIN (no client write path)
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  ALL RLS SUITE TESTS PASSED
 ── schema verification: PASSED
 psql:/home/user/supabase/tests/02-schema-verification.sql:160: NOTICE:  OK admin tables present (5/5)
 psql:/home/user/supabase/tests/02-schema-verification.sql:160: NOTICE:  OK row level security enabled on all 27 tables
@@ -233,3 +233,141 @@ psql:/home/user/supabase/tests/02-schema-verification.sql:160: NOTICE:  OK role 
 psql:/home/user/supabase/tests/02-schema-verification.sql:160: NOTICE:  OK hardened policy set present (catalogue/orders/audit/staff/order_items)
 psql:/home/user/supabase/tests/02-schema-verification.sql:160: NOTICE:  SCHEMA VERIFICATION PASSED
 ✔ seed product ids/slugs stable across corrective migrations
+
+=== PHASE D: + migration 0007 (buyer verification & order ownership) ===
+── 0007_b2b_buyer_verification: APPLIED (103ms)
+psql:/home/user/supabase/migrations/0007_b2b_buyer_verification.sql:46: NOTICE:  constraint "chk_buyer_verified_requires_company" of relation "customer_profiles" does not exist, skipping
+psql:/home/user/supabase/migrations/0007_b2b_buyer_verification.sql:169: NOTICE:  policy "customer_profiles_admin_read" for relation "customer_profiles" does not exist, skipping
+psql:/home/user/supabase/migrations/0007_b2b_buyer_verification.sql:173: NOTICE:  policy "customer_profiles_admin_verify" for relation "customer_profiles" does not exist, skipping
+psql:/home/user/supabase/migrations/0007_b2b_buyer_verification.sql:225: NOTICE:  trigger "customer_profiles_verification_guard" for relation "customer_profiles" does not exist, skipping
+── 02A suite @0007: exit=0 passes=86 allPassed=true
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T11.1 anon reads published/awaiting products (9)
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T11.2 anon reads product categories (8)
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T11.3 anon reads product brands (12)
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T11.4 anon reads vehicle makes (12)
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T11.5 anon reads product media (8)
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T11.6 anon cannot read draft products
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T11.7 anon cannot read supplier SKU identifiers
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T11.8 anon still reads public part numbers (4)
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T11.9 anon cannot read supplier product mappings
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T11.10 anon cannot read supplier cost/price history
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T11.11 anon cannot read Pluck inventory
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T11.12 anon reads supplier display names only (1)
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T11.13 ordinary authenticated reads published catalogue (9)
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T11.14 ordinary authenticated cannot read supplier cost
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T11.15 ordinary authenticated cannot read drafts
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T12.1 anon cannot read staff profiles
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T12.2 anon cannot read role assignments
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T12.3 anon cannot read role permissions
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T12.4 ordinary authenticated cannot read staff profiles
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T12.5 ordinary authenticated cannot read role assignments
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T12.6 ordinary authenticated cannot insert role assignments
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T12.7 ordinary authenticated cannot update role assignments (denied)
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T12.8 ordinary authenticated cannot delete privileged assignments (denied)
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T12.9 ordinary authenticated cannot create staff profiles
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T12.10 staff reads own profile
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T12.11 staff without staff.read cannot read other staff
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T12.12 staff.read holder reads staff roster (6)
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T12.13 inactive staff gains no permissions (drafts hidden)
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T12.14 forged JWT role claim grants nothing (PG role governs)
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T12.15 forged JWT role claim cannot read staff data
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T2 anon cannot read audit logs
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T13.1 anon cannot insert audit rows
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T13.2 anon cannot truncate audit_logs
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T13.3 ordinary authenticated cannot read audit logs
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T13.4 staff without audit.read cannot read audit logs
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T13.5 authorized auditor reads audit logs (1)
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T13.6 staff cannot update audit rows (write grant revoked)
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T13.7 staff cannot delete audit rows (write grant revoked)
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T13.8 staff cannot truncate audit_logs
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T13.9 append-only trigger cannot be dropped by staff
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T13.10 append-only trigger cannot be disabled by staff
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T13.11 append-only holds even for the table owner (app-level trust boundary documented)
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T14.1 anon cannot read orders
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T14.2 anon cannot read quotes
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T14.3 anon can insert pre-confirmation order (storefront checkout)
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T14.3b anon can submit a quote request (storefront quote flow)
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T14.4 anon cannot insert orders in commercial states (confirmed/paid/shipped/delivered/cancelled)
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T14.5 order item without an open parent order rejected
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T14.6 ordinary authenticated cannot read orders
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T14.7 ordinary authenticated cannot read quotes
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T14.8 ordinary authenticated cannot read compatibility requests
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T14.9 ordinary authenticated cannot update orders (0 rows)
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T14.10 customer reads their own order
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T14.11 customer cannot read other orders
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T14.12 staff without orders.read cannot read orders
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T14.13 ORDER_MANAGER reads orders (5)
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T14.14 ORDER_MANAGER reads quotes (1)
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T14.15 cannot inject order items into closed orders
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T14.16 checkout can attach items to an open pre-confirmation order
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T15.1 staff without suppliers.read cannot read supplier mappings
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T15.2 staff without suppliers.read cannot read supplier cost
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T15.3 staff without inventory.read cannot read inventory
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T15.4 staff cannot insert inventory rows
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T15.5 staff cannot update inventory (0 rows)
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T15.6 staff cannot mutate supplier price history (0 rows)
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T15.7 suppliers.read holder reads supplier mappings (9)
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T15.8 suppliers.read holder reads supplier price history (1)
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T15.9 no client role can change selling prices (0 rows) — admin pricing stays server-side
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T15.10 INVENTORY_MANAGER reads inventory (1)
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T16.1 anon executes has_staff_permission and gets false
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T16.2 anon executes is_active_staff and gets false
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T16.3 anon cannot execute staff_permission_keys
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T16.4 non-staff resolves no permissions (false)
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T16.5 non-staff is not active staff (false)
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T16.6 NULL permission input → false
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T16.7 malicious/malformed parameter → false (no dynamic SQL)
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T16.8 empty permission input → false
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T16.9 non-staff enumerates no permission keys
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T16.10/16.11 helper resolves matrix permissions correctly for limited staff
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T17.1 database seeds 65 role→permission grants (parity total)
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T17.2 AUDITOR has no mutating permissions in database
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T17.3 FINANCE_VIEWER has no pricing.approve in database
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T17.4 ADMIN lacks staff.manage in database
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T17.5/17.6 AUDITOR cannot mutate orders or roles (0 rows / denied)
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T17.7 FINANCE_VIEWER cannot change selling prices (0 rows)
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  PASS T17.8 ADMIN cannot assign SUPER_ADMIN (no client write path)
+psql:/home/user/supabase/tests/phase-02a-rls-test.sql:746: NOTICE:  ALL RLS SUITE TESTS PASSED
+✔ 02A suite stayed green across 0007
+── 02B suite: exit=0 passes=25 allPassed=true
+psql:/home/user/supabase/tests/phase-02b-rls-test.sql:405: NOTICE:  PASS T18.1 buyer can self-provision a pending profile
+psql:/home/user/supabase/tests/phase-02b-rls-test.sql:405: NOTICE:  PASS T18.2 self-provisioning cannot mint a verified buyer
+psql:/home/user/supabase/tests/phase-02b-rls-test.sql:405: NOTICE:  PASS T18.3 rejected buyer can resubmit (→ pending)
+psql:/home/user/supabase/tests/phase-02b-rls-test.sql:405: NOTICE:  PASS T18.4 buyers cannot set verified/rejected on their own row
+psql:/home/user/supabase/tests/phase-02b-rls-test.sql:405: NOTICE:  PASS T18.5 non-staff authenticated cannot read other buyers
+psql:/home/user/supabase/tests/phase-02b-rls-test.sql:405: NOTICE:  PASS T18.6 buyers.read holder reads the buyer roster (4)
+psql:/home/user/supabase/tests/phase-02b-rls-test.sql:405: NOTICE:  PASS T18.7b buyers.read without buyers.verify cannot approve
+psql:/home/user/supabase/tests/phase-02b-rls-test.sql:405: NOTICE:  PASS T18.7 buyers.verify holder approves a pending buyer
+psql:/home/user/supabase/tests/phase-02b-rls-test.sql:405: NOTICE:  PASS T18.8 staff without buyers.read/verify are fully denied
+psql:/home/user/supabase/tests/phase-02b-rls-test.sql:405: NOTICE:  PASS T18.9 assertBuyerEligibleForCommercialOrdering answers correctly for anon
+psql:/home/user/supabase/tests/phase-02b-rls-test.sql:405: NOTICE:  PASS T18.10 anon cannot create orders attributed to a buyer
+psql:/home/user/supabase/tests/phase-02b-rls-test.sql:405: NOTICE:  PASS T18.11 guest/retail checkout unchanged (customer_id null)
+psql:/home/user/supabase/tests/phase-02b-rls-test.sql:405: NOTICE:  PASS T18.12 unverified/rejected buyer blocked from commercial ordering
+psql:/home/user/supabase/tests/phase-02b-rls-test.sql:405: NOTICE:  PASS T18.13 verified buyer creates a commercial order
+psql:/home/user/supabase/tests/phase-02b-rls-test.sql:405: NOTICE:  PASS T18.13b buyers cannot attribute orders to other buyers
+psql:/home/user/supabase/tests/phase-02b-rls-test.sql:405: NOTICE:  PASS T18.13c commercial states remain unreachable for buyers
+psql:/home/user/supabase/tests/phase-02b-rls-test.sql:405: NOTICE:  PASS T18.14 foreign owner_key cannot append to someone else's open order
+psql:/home/user/supabase/tests/phase-02b-rls-test.sql:405: NOTICE:  PASS T18.15 owner_key appends items to its own open order
+psql:/home/user/supabase/tests/phase-02b-rls-test.sql:405: NOTICE:  PASS T18.16 owner_key cannot append to closed orders
+psql:/home/user/supabase/tests/phase-02b-rls-test.sql:405: NOTICE:  PASS T18.16b items without owner_key are rejected
+psql:/home/user/supabase/tests/phase-02b-rls-test.sql:405: NOTICE:  PASS T18.19 orders_read_owner answers only for the matching X-Owner-Key
+psql:/home/user/supabase/tests/phase-02b-rls-test.sql:405: NOTICE:  PASS T18.17 record_audit denied to anon
+psql:/home/user/supabase/tests/phase-02b-rls-test.sql:405: NOTICE:  PASS T18.18 record_audit writes with actor from the JWT
+psql:/home/user/supabase/tests/phase-02b-rls-test.sql:405: NOTICE:  PASS T18.18b audit rows remain append-only for authenticated
+psql:/home/user/supabase/tests/phase-02b-rls-test.sql:405: NOTICE:  PASS T18.18c service-role path can still verify buyers
+psql:/home/user/supabase/tests/phase-02b-rls-test.sql:405: NOTICE:  ALL RLS SUITE TESTS PASSED (PHASE 02B)
+── buyer verification schema verification: PASSED
+psql:/home/user/supabase/tests/03-buyer-verification.sql:149: NOTICE:  OK buyer profile columns (8/8)
+psql:/home/user/supabase/tests/03-buyer-verification.sql:149: NOTICE:  OK verified buyers must carry company_name
+psql:/home/user/supabase/tests/03-buyer-verification.sql:149: NOTICE:  OK verification_status index present
+psql:/home/user/supabase/tests/03-buyer-verification.sql:149: NOTICE:  OK orders.owner_key + order_items.owner_key present
+psql:/home/user/supabase/tests/03-buyer-verification.sql:149: NOTICE:  OK SECURITY DEFINER + search_path pinned: assertbuyereligibleforcommercialordering
+psql:/home/user/supabase/tests/03-buyer-verification.sql:149: NOTICE:  OK SECURITY DEFINER + search_path pinned: order_item_parent_allows
+psql:/home/user/supabase/tests/03-buyer-verification.sql:149: NOTICE:  OK SECURITY DEFINER + search_path pinned: record_audit
+psql:/home/user/supabase/tests/03-buyer-verification.sql:149: NOTICE:  OK execute matrix (policy helpers callable by anon; record_audit staff-only)
+psql:/home/user/supabase/tests/03-buyer-verification.sql:149: NOTICE:  OK02B policy set present and wired to helpers
+psql:/home/user/supabase/tests/03-buyer-verification.sql:149: NOTICE:  OK customer_profiles verification guard trigger present
+psql:/home/user/supabase/tests/03-buyer-verification.sql:149: NOTICE:  OK eligibility helper denies unknown customers
+psql:/home/user/supabase/tests/03-buyer-verification.sql:149: NOTICE:  OK role matrix unchanged: 9 roles, 69 grants
+psql:/home/user/supabase/tests/03-buyer-verification.sql:149: NOTICE:  OK record_audit writes (actor null without JWT, as designed)
+psql:/home/user/supabase/tests/03-buyer-verification.sql:149: NOTICE:  BUYER VERIFICATION SCHEMA VERIFICATION PASSED

@@ -44,6 +44,22 @@ type ServerResponse = {
   issues?: Record<string, string[]>;
 };
 
+const OWNER_KEY_STORAGE = "pluck:owner-key";
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** Stable per-browser checkout capability key (Phase 02B, SEC-02A-003). */
+function getOwnerKey(): string {
+  try {
+    const existing = window.sessionStorage.getItem(OWNER_KEY_STORAGE);
+    if (existing && UUID_RE.test(existing)) return existing;
+    const fresh = crypto.randomUUID();
+    window.sessionStorage.setItem(OWNER_KEY_STORAGE, fresh);
+    return fresh;
+  } catch {
+    return crypto.randomUUID();
+  }
+}
+
 export default function CheckoutPage() {
   const { lines, subtotal, clear, count } = useCart();
   const toast = useToast();
@@ -138,6 +154,10 @@ export default function CheckoutPage() {
         body: JSON.stringify({
           customer: values,
           items: lines.map((l) => ({ productId: l.productId, quantity: l.quantity })),
+          // Session-stable capability key stamped onto the order + items
+          // (Phase 02B): lets this browser append/track its own order without
+          // exposing anyone else's (SEC-02A-003). Server falls back to its own.
+          ownerKey: getOwnerKey(),
         }),
       });
       const data = (await res.json()) as ServerResponse;

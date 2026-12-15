@@ -1,0 +1,13 @@
+# Hosted pre-migration snapshot (before 0007) — project ofawvngsneatjwjmiust
+# Captured via connector execute_query, 2026-12-15 (Phase 02B)
+
+customer_profiles_cols   = auth_user_id,created_at,email,full_name,id,phone,updated_at
+orders_policies          = orders_insert,orders_read_owner
+order_items_policies     = order_items_insert,order_items_read_owner
+customer_profiles_policies = customer_profiles_self_read,customer_profiles_self_update,customer_profiles_self_write
+orders_cols              = address,city,created_at,customer_id,delivery_option,email,full_name,id,notes,order_number,payment_method,phone,state,status,subtotal_ngn,total_ngn,updated_at
+role_matrix              = 69 grants / 9 roles
+migrations_applied       = 20261214111503,20261214111510,20261215165358,20261215165451,20261215165605,20261215165646,20261215165657,20261215165712
+
+# Interpretation: no buyer verification columns, no owner_key columns, no 0007
+# policies yet; role matrix at the0003 baseline (17 keys / 69 grants, 9 roles).

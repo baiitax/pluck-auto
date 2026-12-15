@@ -46,6 +46,7 @@ declare
 
   v_draft uuid;
   v_order_a uuid; v_order_b uuid; v_order_confirmed uuid;
+  v_order_a_owner uuid; -- owner_key of RLS-TEST-A (set only post-0007)
   v_customer uuid;
   v_audit_id uuid;
   v_sp uuid; v_prod uuid;
@@ -54,15 +55,15 @@ begin
   -- ── Fixture users (auth.users rows) ───────────────────────────────────────
   insert into auth.users (id, email, encrypted_password, email_confirmed_at, raw_app_meta_data)
   values
-    (v_nonstaff, 'rls-nonstaff@test.local', crypt('RLS-Test-Pw-1!', gen_salt('bf')), now(), '{"provider":"email"}'),
-    (v_stranger, 'rls-stranger@test.local', crypt('RLS-Test-Pw-2!', gen_salt('bf')), now(), '{"provider":"email"}'),
-    (v_inactive, 'rls-inactive@test.local', crypt('RLS-Test-Pw-3!', gen_salt('bf')), now(), '{"provider":"email"}'),
-    (v_inventory, 'rls-inventory@test.local', crypt('RLS-Test-Pw-4!', gen_salt('bf')), now(), '{"provider":"email"}'),
-    (v_order, 'rls-order@test.local', crypt('RLS-Test-Pw-5!', gen_salt('bf')), now(), '{"provider":"email"}'),
-    (v_finance, 'rls-finance@test.local', crypt('RLS-Test-Pw-6!', gen_salt('bf')), now(), '{"provider":"email"}'),
-    (v_auditor, 'rls-auditor@test.local', crypt('RLS-Test-Pw-7!', gen_salt('bf')), now(), '{"provider":"email"}'),
-    (v_admin, 'rls-admin@test.local', crypt('RLS-Test-Pw-8!', gen_salt('bf')), now(), '{"provider":"email"}'),
-    (v_super, 'rls-super@test.local', crypt('RLS-Test-Pw-9!', gen_salt('bf')), now(), '{"provider":"email"}');
+    (v_nonstaff, 'rls-nonstaff@test.local', '$2a$10$fixturefixturefixturefixturefixturefixturefixturefix', now(), '{"provider":"email"}'),
+    (v_stranger, 'rls-stranger@test.local', '$2a$10$fixturefixturefixturefixturefixturefixturefixturefix', now(), '{"provider":"email"}'),
+    (v_inactive, 'rls-inactive@test.local', '$2a$10$fixturefixturefixturefixturefixturefixturefixturefix', now(), '{"provider":"email"}'),
+    (v_inventory, 'rls-inventory@test.local', '$2a$10$fixturefixturefixturefixturefixturefixturefixturefix', now(), '{"provider":"email"}'),
+    (v_order, 'rls-order@test.local', '$2a$10$fixturefixturefixturefixturefixturefixturefixturefix', now(), '{"provider":"email"}'),
+    (v_finance, 'rls-finance@test.local', '$2a$10$fixturefixturefixturefixturefixturefixturefixturefix', now(), '{"provider":"email"}'),
+    (v_auditor, 'rls-auditor@test.local', '$2a$10$fixturefixturefixturefixturefixturefixturefixturefix', now(), '{"provider":"email"}'),
+    (v_admin, 'rls-admin@test.local', '$2a$10$fixturefixturefixturefixturefixturefixturefixturefix', now(), '{"provider":"email"}'),
+    (v_super, 'rls-super@test.local', '$2a$10$fixturefixturefixturefixturefixturefixturefixturefix', now(), '{"provider":"email"}');
 
   insert into staff_profiles (auth_user_id, full_name, email, is_active) values
     (v_inactive,  'Inactive Staff',  'rls-inactive@test.local',  false),
@@ -110,6 +111,15 @@ begin
   insert into orders (order_number, full_name, phone, email, delivery_option, payment_method, status, subtotal_ngn, total_ngn)
   values ('RLS-TEST-C', 'Confirmed', '08000000003', 'c@test.local', 'pickup', 'confirm_first', 'confirmed', 0, 0)
   returning id into v_order_confirmed;
+
+  -- Capture RLS-TEST-A's owner_key once migration 0007 has introduced the
+  -- column (fixture creation runs as superuser, so no RLS applies here).
+  if exists (
+    select 1 from information_schema.columns
+    where table_schema = 'public' and table_name = 'orders' and column_name = 'owner_key'
+  ) then
+    select owner_key into v_order_a_owner from orders where id = v_order_a;
+  end if;
 
   insert into customer_profiles (auth_user_id, full_name, email)
   values (v_nonstaff, 'Nonstaff Customer', 'rls-nonstaff@test.local')
@@ -528,10 +538,18 @@ begin
   exception when insufficient_privilege or check_violation then
     raise notice 'PASS T14.15 cannot inject order items into closed orders';
   end;
-  -- guest checkout path: items into the just-created open order still work
+  -- guest checkout path: items into the just-created open order still work.
+  -- Post-0007 the insert must also present the order's owner_key (the key a
+  -- real client generates and passes through /api/checkout); pre-0007 the
+  -- column does not exist and the state-only guard applies.
   begin
-    insert into order_items (order_id, product_name, quantity, price_status)
-    values (v_order_a, 'Legit line', 1, 'unverified');
+    if v_order_a_owner is not null then
+      insert into order_items (order_id, product_name, quantity, price_status, owner_key)
+      values (v_order_a, 'Legit line', 1, 'unverified', v_order_a_owner);
+    else
+      insert into order_items (order_id, product_name, quantity, price_status)
+      values (v_order_a, 'Legit line', 1, 'unverified');
+    end if;
     raise notice 'PASS T14.16 checkout can attach items to an open pre-confirmation order';
   exception when others then
     raise exception 'FAIL T14.16 legitimate checkout item insert blocked: %', SQLERRM;

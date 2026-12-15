@@ -1,0 +1,25 @@
+# Hosted migration 0007 apply + verification — project ofawvngsneatjwjmiust
+# Applied via connector execute_query (forward-only, additive), 2026-12-15
+
+## Apply result
+execute_query(0007 full file) → success, row_count 0 (no error).
+
+## Post-apply verification (SELECT evidence rows from execute_query)
+buyer_cols            = 8            (company_name, rc_number, business_address,
+                                      verification_status, verification_note,
+                                      verification_submitted_at, verified_by, verified_at)
+orders_owner_key      = 1            (orders.owner_key present)
+order_items_owner_key = 1            (order_items.owner_key present)
+policies_present      = 5/5          (orders_insert, orders_read_owner,
+                                      order_items_insert,
+                                      customer_profiles_admin_read,
+                                      customer_profiles_admin_verify)
+guard_trigger         = 1            (customer_profiles_verification_guard, not internal)
+helpers               = 4/4          (assertBuyerEligibleForCommercialOrdering,
+                                      order_item_parent_allows, record_audit,
+                                      customer_profiles_verification_guard)
+eligibility_gate      = wired        (orders_insert WITH CHECK references the helper)
+ownership_gate        = wired        (order_items_insert WITH CHECK references the helper)
+role_matrix           = 69 grants / 9 roles   (unchanged — no new permission keys)
+anon_record_audit_exec= false        (EXECUTE correctly revoked for anon)
+eligibility_fn        = false        (random uuid is not eligible, as designed)

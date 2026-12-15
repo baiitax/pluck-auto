@@ -1,16 +1,24 @@
 import { getProductById } from "@/lib/catalogue";
 import { isPurchasable } from "@/lib/pricing";
-import { getServerSupabase } from "@/lib/supabase/server";
+import { createAccountServerClient } from "@/lib/supabase/account";
 import { checkoutSchema } from "@/lib/validation/schemas";
+import { createClient } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
 
 /**
- * Server-side checkout validation.
+ * Server-side checkout validation (Phase 02B).
  *
  * - Prices and availability are re-validated against the catalogue server-side;
  *   the client's prices are never trusted.
  * - Items without a verified price cannot be purchased — they are converted
  *   into a quote request for availability & price confirmation.
+ * - Signed-in buyers are attributed: the order carries their customer_id, and
+ *   an application-layer gate refuses checkout until the profile is `verified`
+ *   (migration 0007 RLS enforces the same rule at the database layer).
+ * - Every order carries an `owner_key` capability secret (client-supplied,
+ *   server-generated fallback) stamped on the order and its items. It is what
+ *   lets the anonymous checkout session read back its own insert (the
+ *   orders_read_owner RLS policy) and later append items (SEC-02A-003).
  * - No payment is processed here. Paystack integration is prepared but not
  *   simulated; orders are created in `pending_confirmation` status.
  */
@@ -18,7 +26,30 @@ import { NextResponse } from "next/server";
 type Body = {
   customer: unknown;
   items: { productId: string; quantity: number }[];
+  ownerKey?: unknown;
 };
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function resolveOwnerKey(raw: unknown): string {
+  if (typeof raw === "string" && UUID_RE.test(raw)) return raw.toLowerCase();
+  return crypto.randomUUID();
+}
+
+/**
+ * Anon-key client that tags every request with the X-Owner-Key header so the
+ * orders_read_owner RLS policy lets PostgREST return the row this request just
+ * inserted (guest checkout has no session to read it back with otherwise).
+ */
+function getCheckoutSupabase(ownerKey: string) {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  if (!url || !key) return null;
+  return createClient(url, key, {
+    auth: { persistSession: false, autoRefreshToken: false },
+    global: { headers: { "X-Owner-Key": ownerKey } },
+  });
+}
 
 const memoryOrders = new Map<
   string,
@@ -53,6 +84,51 @@ export async function POST(request: Request) {
   const items = Array.isArray(body.items) ? body.items : [];
   if (items.length === 0) {
     return NextResponse.json({ error: "Your cart is empty." }, { status: 400 });
+  }
+
+  const ownerKey = resolveOwnerKey(body.ownerKey);
+
+  // ── Buyer attribution & B2B eligibility (application-layer gate) ─────────
+  // Anonymous visitors keep the guest/retail path (customer_id null). A
+  // signed-in buyer with a profile MUST be verified before any commercial
+  // order — otherwise refuse with an honest message instead of a generic
+  // RLS error. The database enforces the same rule (orders_insert policy).
+  let customerId: string | null = null;
+  // Cookie-aware client tagged with the owner-key header. Two jobs: resolve
+  // the signed-in buyer (eligibility gate), and — when the order is
+  // attributed — perform the inserts under the buyer's OWN session, because
+  // the orders_insert ownership branch is auth.uid()-based and a stateless
+  // anon client has no identity to match.
+  let sessionClient: Awaited<ReturnType<typeof createAccountServerClient>> = null;
+  try {
+    sessionClient = await createAccountServerClient({
+      extraHeaders: { "X-Owner-Key": ownerKey },
+    });
+    if (sessionClient) {
+      const { data: authData } = await sessionClient.auth.getUser();
+      if (authData.user) {
+        const { data: profile } = await sessionClient
+          .from("customer_profiles")
+          .select("id, verification_status")
+          .eq("auth_user_id", authData.user.id)
+          .maybeSingle();
+        if (profile) {
+          if (profile.verification_status !== "verified") {
+            return NextResponse.json(
+              {
+                error:
+                  "Your business account is still awaiting verification, so B2B ordering is locked. Wait for approval or contact sales — you can also complete checkout after signing out.",
+                code: "buyer_not_verified",
+              },
+              { status: 403 },
+            );
+          }
+          customerId = profile.id;
+        }
+      }
+    }
+  } catch {
+    // Session resolution failure → treat as guest; RLS still guards attribution.
   }
 
   // ── Server-side price & availability validation ────────────────────────────
@@ -103,13 +179,21 @@ export async function POST(request: Request) {
 
   // ── Persist (Supabase when configured, otherwise in-memory dev fallback) ──
   let persistence: "supabase" | "memory" = "memory";
-  const supabase = getServerSupabase();
+  // Attributed orders MUST insert under the buyer's session (auth.uid()
+  // ownership branch); guest orders use the stateless anon client. Both carry
+  // the X-Owner-Key header for INSERT…RETURNING read-back.
+  const supabase = customerId && sessionClient ? sessionClient : getCheckoutSupabase(ownerKey);
   if (supabase) {
     try {
       const { data: order, error } = await supabase
         .from("orders")
         .insert({
           order_number: reference,
+          // B2B attribution: null for guests, the verified buyer's profile
+          // otherwise (both branches pass migration 0007 orders_insert RLS).
+          customer_id: customerId,
+          // Capability secret for this checkout session (SEC-02A-003).
+          owner_key: ownerKey,
           full_name: parsed.data.fullName,
           phone: parsed.data.phone,
           email: parsed.data.email,
@@ -127,27 +211,43 @@ export async function POST(request: Request) {
         .single();
       if (!error && order) {
         persistence = "supabase";
+        // product_id is a uuid FK to products(id), but the server-side catalogue
+        // validates against the bundled seed ids (e.g. "seed-jac-s5-piston-kit"),
+        // which are not uuids — sending them would fail the cast and silently
+        // drop every line (found by the Phase 02B acceptance probe). Store the
+        // identity in product_name/part_number and leave product_id null; the
+        // column is nullable by design ("on delete set null").
+        const toDbProductId = (id: string) =>
+          /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)
+            ? id
+            : null;
         const rows = [
           ...purchasable.map((l) => ({
             order_id: order.id,
-            product_id: l.id,
+            product_id: toDbProductId(l.id),
             product_name: l.name,
             part_number: l.partNumber ?? null,
             quantity: l.quantity,
             unit_price_ngn: l.unitPrice,
             price_status: "verified",
+            owner_key: ownerKey,
           })),
           ...needsQuote.map((l) => ({
             order_id: order.id,
-            product_id: l.id,
+            product_id: toDbProductId(l.id),
             product_name: l.name,
             part_number: l.partNumber ?? null,
             quantity: l.quantity,
             unit_price_ngn: null,
             price_status: "unverified",
+            owner_key: ownerKey,
           })),
         ];
-        await supabase.from("order_items").insert(rows);
+        const { error: itemsError } = await supabase.from("order_items").insert(rows);
+        if (itemsError) {
+          // Order row exists; surface the failure server-side for diagnosis.
+          console.error("checkout: order_items insert failed", itemsError.message);
+        }
 
         if (needsQuote.length > 0) {
           const { data: quote } = await supabase

@@ -1,0 +1,17 @@
+# Buyer verification schema verification after 0007
+# exit=0
+
+psql:/home/user/supabase/tests/03-buyer-verification.sql:149: NOTICE:  OK buyer profile columns (8/8)
+psql:/home/user/supabase/tests/03-buyer-verification.sql:149: NOTICE:  OK verified buyers must carry company_name
+psql:/home/user/supabase/tests/03-buyer-verification.sql:149: NOTICE:  OK verification_status index present
+psql:/home/user/supabase/tests/03-buyer-verification.sql:149: NOTICE:  OK orders.owner_key + order_items.owner_key present
+psql:/home/user/supabase/tests/03-buyer-verification.sql:149: NOTICE:  OK SECURITY DEFINER + search_path pinned: assertbuyereligibleforcommercialordering
+psql:/home/user/supabase/tests/03-buyer-verification.sql:149: NOTICE:  OK SECURITY DEFINER + search_path pinned: order_item_parent_allows
+psql:/home/user/supabase/tests/03-buyer-verification.sql:149: NOTICE:  OK SECURITY DEFINER + search_path pinned: record_audit
+psql:/home/user/supabase/tests/03-buyer-verification.sql:149: NOTICE:  OK execute matrix (policy helpers callable by anon; record_audit staff-only)
+psql:/home/user/supabase/tests/03-buyer-verification.sql:149: NOTICE:  OK02B policy set present and wired to helpers
+psql:/home/user/supabase/tests/03-buyer-verification.sql:149: NOTICE:  OK customer_profiles verification guard trigger present
+psql:/home/user/supabase/tests/03-buyer-verification.sql:149: NOTICE:  OK eligibility helper denies unknown customers
+psql:/home/user/supabase/tests/03-buyer-verification.sql:149: NOTICE:  OK role matrix unchanged: 9 roles, 69 grants
+psql:/home/user/supabase/tests/03-buyer-verification.sql:149: NOTICE:  OK record_audit writes (actor null without JWT, as designed)
+psql:/home/user/supabase/tests/03-buyer-verification.sql:149: NOTICE:  BUYER VERIFICATION SCHEMA VERIFICATION PASSED

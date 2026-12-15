@@ -1,0 +1,40 @@
+# Phase 02B browser/workflow e2e — scripts/e2e-account.mjs (real identities)
+# Target: production build on localhost:3000, Supabase configured → hosted project
+# ofawvngsneatjwjmiust (authorized). Credentials from .secrets/acceptance.env
+# (never printed). Run 2 = acceptance run; run 3 re-confirmed 14/14.
+# All created rows were deleted after each run (verify via hosted residue check).
+
+PASS  navbar shows Log in link
+PASS  navbar shows Sign up link
+PASS  mobile drawer shows Log in / Sign up
+PASS  unauthenticated /account redirects to /account/login — http://localhost:3000/account/login?next=%2Faccount
+PASS  signup form renders business fields
+PASS  sign-up lands on /account with pending status
+PASS  pending buyer checkout refused with 403 buyer_not_verified — status=403 code=buyer_not_verified
+PASS  buyer signs back in and still sees pending status
+PASS  SUPER_ADMIN signs in to the admin panel — http://localhost:3000/admin
+PASS  buyers queue lists the pending applicant — b2b-e2e-1797363729606@test.local
+PASS  admin approval flips the row to verified
+PASS  buyer sees the verified status card
+PASS  verified buyer checkout persists (attributed, owner-keyed) — order=PLK-20261215-PGME status=200 persisted=supabase
+PASS  no uncaught page errors
+
+14/14 checks passed
+
+## Hosted verification of the attributed order (execute_query)
+PLK-20261215-PGME: attributed=true, has_owner_key=true, items=1,
+buyer_status=verified (order_items.product_id null by design — bundled seed
+ids are not uuids; identity carried in product_name/part_number).
+
+## Findings this workflow caught (fixed before acceptance)
+1. order_items.product_id received bundled catalogue ids ("seed-…") that are
+   not uuids → every line silently dropped (pre-existing). Fixed in
+   /api/checkout: non-uuid ids store NULL (column is nullable by design).
+2. Attributed orders were inserted through the stateless anon client, so the
+   orders_insert ownership branch (auth.uid()) denied them → memory fallback.
+   Fixed: attributed inserts run under the buyer's cookie session via
+   createAccountServerClient({ extraHeaders: { "X-Owner-Key": … } }).
+
+## Cleanup (execute_query, after each run)
+orders(+items cascade) deleted, customer_profiles + auth.users matching
+b2b-e2e-%@test.local deleted → residue verified 0.

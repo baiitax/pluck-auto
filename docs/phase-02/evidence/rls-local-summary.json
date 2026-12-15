@@ -1,5 +1,5 @@
 {
-  "executedAt": "2026-12-14T18:28:09.425Z",
+  "executedAt": "2026-12-15T19:52:28.811Z",
   "postgres": "embedded real PostgreSQL 19.0 (@embedded-postgres/linux-x64 19.0.0-beta.20); psql 17 client",
   "phases": {
     "red1": {
@@ -18,7 +18,20 @@
       "allPassed": true
     },
     "schemaVerification": true,
-    "seedStable": true
+    "seedStable": true,
+    "phaseD": {
+      "migration": "0007_b2b_buyer_verification",
+      "rls02aPost0007": {
+        "passes": 86,
+        "allPassed": true
+      },
+      "rls02b": {
+        "expected": "ALL PASS",
+        "passes": 25,
+        "allPassed": true
+      },
+      "buyerVerificationSchema": true
+    }
   },
   "totalSuitePassesFinal": 86,
   "result": "PASS"

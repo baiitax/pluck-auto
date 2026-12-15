@@ -4,7 +4,7 @@
  *
  * Boots a REAL PostgreSQL server (embedded-postgres binaries, installed
  * test-only via `npm install --no-save embedded-postgres`), applies the
- * Supabase shim + migrations 0001→0006 with an evidence-capturing
+ * Supabase shim + migrations 0001→0007 with an evidence-capturing
  * red → red → green sequence:
  *
  *   Phase A: shim + 0001–0003 + 0004 (functional corrections)
@@ -12,6 +12,9 @@
  *   Phase B: + 0005 (audit read)   → suite must FAIL at T14.15 (finding SEC-02A-002)
  *   Phase C: + 0006 (order guard)  → suite must PASS completely
  *            + schema verification + seed/product-id stability checks
+ *   Phase D: + 0007 (buyer verification & order ownership, Phase 02B)
+ *            → 02A suite must STAY green, 02B suite (T18.x) green,
+ *            + buyer-verification schema verification
  *
  * Evidence is written to docs/phase-02/evidence/. Exit code 0 only when the
  * whole sequence behaves exactly as expected.
@@ -68,17 +71,15 @@ function applyFile(file, label) {
   return out;
 }
 
-function runSuite(label) {
-  const file = path.join(ROOT, "supabase/tests/phase-02a-rls-test.sql");
+function runSuite(label, file = path.join(ROOT, "supabase/tests/phase-02a-rls-test.sql")) {
   const { code, out } = psql(["-f", file]);
-  const passIds = [...out.matchAll(/NOTICE:\s+PASS\s+([A-Z0-9.]+)/g)].map((m) => m[1]);
-  const failMatch = out.match(/ERROR:\s+FAIL\s+([A-Z0-9.]+)/);
+  const passIds = [...out.matchAll(/NOTICE:\s+PASS\s+([A-Za-z0-9._-]+)/g)].map((m) => m[1]);
+  const failMatch = out.match(/ERROR:\s+FAIL\s+([A-Za-z0-9._-]+)/);
   const allPassed = /ALL RLS SUITE TESTS PASSED/.test(out);
   return { label, code, out, passIds, failId: failMatch?.[1] ?? null, allPassed };
 }
 
-function verify(label) {
-  const file = path.join(ROOT, "supabase/tests/02-schema-verification.sql");
+function verify(label, file = path.join(ROOT, "supabase/tests/02-schema-verification.sql")) {
   const { code, out } = psql(["-f", file]);
   const ok = code === 0 && /SCHEMA VERIFICATION PASSED/.test(out);
   log(`── ${label}: ${ok ? "PASSED" : "FAILED"}`);
@@ -198,6 +199,54 @@ async function main() {
     );
     log("✔ seed product ids/slugs stable across corrective migrations");
 
+    // ── Phase D: +0007 → buyer verification (Phase 02B) ────────────────────
+    log("\n=== PHASE D: + migration 0007 (buyer verification & order ownership) ===");
+    applyFile(MIG("0007_b2b_buyer_verification.sql"), "0007_b2b_buyer_verification");
+
+    // D1: the 02A suite must STAY green — 0007 must not regress T1–T16.x
+    const green02a = runSuite("02A RLS suite re-run @0007");
+    log(`── 02A suite @0007: exit=${green02a.code} passes=${green02a.passIds.length} allPassed=${green02a.allPassed}`);
+    log(green02a.out.trim());
+    writeFileSync(
+      path.join(EVIDENCE, "rls-green-post-0007.log"),
+      `# 02A suite re-run after migration 0007 (Phase 02B)\n# exit=${green02a.code} passes=${green02a.passIds.length} allPassed=${green02a.allPassed}\n\n${green02a.out}`,
+      "utf8",
+    );
+    if (!green02a.allPassed || green02a.code !== 0 || green02a.failId) {
+      throw new Error(`02A suite regressed after 0007 (failId=${green02a.failId})`);
+    }
+    log("✔ 02A suite stayed green across 0007");
+
+    // D2: Phase 02B suite (T18.x) must pass
+    const rls02b = runSuite(
+      "Phase 02B RLS suite @0007",
+      path.join(ROOT, "supabase/tests/phase-02b-rls-test.sql"),
+    );
+    log(`── 02B suite: exit=${rls02b.code} passes=${rls02b.passIds.length} allPassed=${rls02b.allPassed}`);
+    log(rls02b.out.trim());
+    writeFileSync(
+      path.join(EVIDENCE, "phase-02b-rls-suite.log"),
+      `# Phase 02B RLS suite (T18.x) after migration 0007\n# exit=${rls02b.code} passes=${rls02b.passIds.length} allPassed=${rls02b.allPassed}\n\n${rls02b.out}`,
+      "utf8",
+    );
+    if (!rls02b.allPassed || rls02b.code !== 0 || rls02b.failId) {
+      throw new Error(`Phase 02B suite not green (failId=${rls02b.failId})`);
+    }
+
+    // D3: buyer-verification schema verification
+    const verificationB = verify(
+      "buyer verification schema verification",
+      path.join(ROOT, "supabase/tests/03-buyer-verification.sql"),
+    );
+    writeFileSync(
+      path.join(EVIDENCE, "buyer-verification-schema.txt"),
+      `# Buyer verification schema verification after 0007\n# exit=${verificationB.code}\n\n${verificationB.out}`,
+      "utf8",
+    );
+    if (!verificationB.ok) {
+      throw new Error("buyer verification schema verification failed");
+    }
+
     const summary = {
       executedAt: new Date().toISOString(),
       postgres: "embedded real PostgreSQL 19.0 (@embedded-postgres/linux-x64 19.0.0-beta.20); psql 17 client",
@@ -207,6 +256,12 @@ async function main() {
         green: { expected: "ALL PASS", passes: green.passIds.length, allPassed: green.allPassed },
         schemaVerification: verification.ok,
         seedStable: idsFinal === idsAfterSeed,
+        phaseD: {
+          migration: "0007_b2b_buyer_verification",
+          rls02aPost0007: { passes: green02a.passIds.length, allPassed: green02a.allPassed },
+          rls02b: { expected: "ALL PASS", passes: rls02b.passIds.length, allPassed: rls02b.allPassed },
+          buyerVerificationSchema: verificationB.ok,
+        },
       },
       totalSuitePassesFinal: green.passIds.length,
       result: "PASS",

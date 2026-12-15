@@ -1,0 +1,29 @@
+# Phase 02B RLS suite (T18.x) after migration 0007
+# exit=0 passes=25 allPassed=true
+
+psql:/home/user/supabase/tests/phase-02b-rls-test.sql:405: NOTICE:  PASS T18.1 buyer can self-provision a pending profile
+psql:/home/user/supabase/tests/phase-02b-rls-test.sql:405: NOTICE:  PASS T18.2 self-provisioning cannot mint a verified buyer
+psql:/home/user/supabase/tests/phase-02b-rls-test.sql:405: NOTICE:  PASS T18.3 rejected buyer can resubmit (→ pending)
+psql:/home/user/supabase/tests/phase-02b-rls-test.sql:405: NOTICE:  PASS T18.4 buyers cannot set verified/rejected on their own row
+psql:/home/user/supabase/tests/phase-02b-rls-test.sql:405: NOTICE:  PASS T18.5 non-staff authenticated cannot read other buyers
+psql:/home/user/supabase/tests/phase-02b-rls-test.sql:405: NOTICE:  PASS T18.6 buyers.read holder reads the buyer roster (4)
+psql:/home/user/supabase/tests/phase-02b-rls-test.sql:405: NOTICE:  PASS T18.7b buyers.read without buyers.verify cannot approve
+psql:/home/user/supabase/tests/phase-02b-rls-test.sql:405: NOTICE:  PASS T18.7 buyers.verify holder approves a pending buyer
+psql:/home/user/supabase/tests/phase-02b-rls-test.sql:405: NOTICE:  PASS T18.8 staff without buyers.read/verify are fully denied
+psql:/home/user/supabase/tests/phase-02b-rls-test.sql:405: NOTICE:  PASS T18.9 assertBuyerEligibleForCommercialOrdering answers correctly for anon
+psql:/home/user/supabase/tests/phase-02b-rls-test.sql:405: NOTICE:  PASS T18.10 anon cannot create orders attributed to a buyer
+psql:/home/user/supabase/tests/phase-02b-rls-test.sql:405: NOTICE:  PASS T18.11 guest/retail checkout unchanged (customer_id null)
+psql:/home/user/supabase/tests/phase-02b-rls-test.sql:405: NOTICE:  PASS T18.12 unverified/rejected buyer blocked from commercial ordering
+psql:/home/user/supabase/tests/phase-02b-rls-test.sql:405: NOTICE:  PASS T18.13 verified buyer creates a commercial order
+psql:/home/user/supabase/tests/phase-02b-rls-test.sql:405: NOTICE:  PASS T18.13b buyers cannot attribute orders to other buyers
+psql:/home/user/supabase/tests/phase-02b-rls-test.sql:405: NOTICE:  PASS T18.13c commercial states remain unreachable for buyers
+psql:/home/user/supabase/tests/phase-02b-rls-test.sql:405: NOTICE:  PASS T18.14 foreign owner_key cannot append to someone else's open order
+psql:/home/user/supabase/tests/phase-02b-rls-test.sql:405: NOTICE:  PASS T18.15 owner_key appends items to its own open order
+psql:/home/user/supabase/tests/phase-02b-rls-test.sql:405: NOTICE:  PASS T18.16 owner_key cannot append to closed orders
+psql:/home/user/supabase/tests/phase-02b-rls-test.sql:405: NOTICE:  PASS T18.16b items without owner_key are rejected
+psql:/home/user/supabase/tests/phase-02b-rls-test.sql:405: NOTICE:  PASS T18.19 orders_read_owner answers only for the matching X-Owner-Key
+psql:/home/user/supabase/tests/phase-02b-rls-test.sql:405: NOTICE:  PASS T18.17 record_audit denied to anon
+psql:/home/user/supabase/tests/phase-02b-rls-test.sql:405: NOTICE:  PASS T18.18 record_audit writes with actor from the JWT
+psql:/home/user/supabase/tests/phase-02b-rls-test.sql:405: NOTICE:  PASS T18.18b audit rows remain append-only for authenticated
+psql:/home/user/supabase/tests/phase-02b-rls-test.sql:405: NOTICE:  PASS T18.18c service-role path can still verify buyers
+psql:/home/user/supabase/tests/phase-02b-rls-test.sql:405: NOTICE:  ALL RLS SUITE TESTS PASSED (PHASE 02B)

@@ -142,6 +142,20 @@ export function SiteHeader() {
                 <Phone className="h-4.5 w-4.5" />
               </Link>
 
+              {/* Buyer account (Phase 02B) — storefront sign in / sign up */}
+              <Link
+                href="/account/login"
+                className="hidden h-10 items-center rounded-full px-3 text-[13px] font-semibold text-ink-600 transition hover:bg-ink-100 hover:text-ink-900 sm:flex"
+              >
+                Log in
+              </Link>
+              <Link
+                href="/account/signup"
+                className="hidden h-10 items-center rounded-full border border-ink-900/15 bg-white px-4 text-[13px] font-semibold text-ink-900 transition hover:border-brand-500 hover:text-brand-800 md:flex"
+              >
+                Sign up
+              </Link>
+
               <button
                 type="button"
                 onClick={openCart}
@@ -220,6 +234,21 @@ export function SiteHeader() {
                     </Link>
                   ))}
                 </nav>
+                {/* Buyer account (Phase 02B) */}
+                <div className="flex gap-2 px-4 pb-1">
+                  <Link
+                    href="/account/login"
+                    className="flex h-11 flex-1 items-center justify-center rounded-full border border-ink-200 text-sm font-semibold text-ink-700 transition hover:border-ink-300 hover:text-ink-900"
+                  >
+                    Log in
+                  </Link>
+                  <Link
+                    href="/account/signup"
+                    className="flex h-11 flex-1 items-center justify-center rounded-full bg-brand-800 text-sm font-semibold text-white transition hover:bg-brand-700"
+                  >
+                    Sign up
+                  </Link>
+                </div>
                 <div className="mt-auto border-t border-border-subtle p-5">
                   <Badge tone="gold">Shop Smart. Drive Further.</Badge>
                   <p className="mt-3 text-xs leading-relaxed text-ink-500">

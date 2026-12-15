@@ -1,0 +1,35 @@
+# Hosted RLS suite runs (Phase 02B acceptance — doc 12 §16 "RLS tests against staging")
+# Project: ofawvngsneatjwjmiust · executed via connector execute_query, 2026-12-15
+#
+# Contract: each suite is ONE transaction (begin … rollback) executed as the
+# database owner with role simulation (SET LOCAL ROLE + request.jwt.claims).
+# execute_query does not return NOTICE lines, so a COMPLETION WITHOUT ERROR is
+# the pass signal: every failed assertion raises FAIL <id> and aborts the run.
+# Residue checks afterwards prove the rollback left nothing behind.
+
+## Run 1 — 03-buyer-verification.sql (schema verification, post-0007)
+result: COMPLETED (no error) → every VERIFY-FAIL assertion held; all 13 checks pass.
+note:   check 11 intentionally writes one audit row (action='verify.schema')
+        via the trusted path; the append-only trigger protects it afterwards.
+
+## Run 2 — phase-02b-rls-test.sql (T18.x, 25 checks)
+result: COMPLETED (no error) → ALL 25 T18.x assertions pass on hosted.
+residue after rollback:
+  auth_users_b2b = 0 · staff_b2b = 0 · profiles_b2b = 0 · orders_b2b = 0
+  audit 'buyer.verify.test' = 0 (rolled back) · profiles_total = 0
+
+## Run 3 — phase-02a-rls-test.sql (02A suite, 86 checks, post-0007)
+result: COMPLETED (no error) → ALL 86 02A assertions pass on hosted after 0007.
+residue after rollback:
+  auth_users_rls = 0 · staff_rls = 0 · orders_rls = 0 · profiles_rls = 0
+  draft_product = 0 · audit 'test.fixture' = 0
+
+## Environment notes
+- Supabase postgres role is a member of anon/authenticated/service_role →
+  SET LOCAL ROLE works exactly as in the local harness.
+- auth.users fixture inserts succeed as the SQL-editor role (rolled back).
+- pgcrypto was removed from both suites before these runs: fixture passwords
+  are literal bcrypt-format strings (never verified by any test), so no
+  extensions-schema qualification is needed on hosted.
+- Header GUC access uses current_setting('request.headers', true)::json —
+  the PostgREST v9+ JSON form valid on PG14+ (legacy dotted names are not).
