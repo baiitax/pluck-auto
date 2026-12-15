@@ -14,7 +14,7 @@ export function FeaturedProducts() {
         <SectionHeading
           eyebrow="From the catalogue"
           title="Featured Products"
-          description="Supplier records surfaced from the verified Keyjoint register. Unverified details are clearly flagged — we never publish guessed specifications or prices."
+          description="Supplier records surfaced from the verified Keyjoint register — names and part numbers preserved verbatim, verification status shown on every card. Unverified details are flagged, never guessed."
           action={
             <ButtonLink href="/shop" variant="outline">
               View full catalogue <ArrowRight className="h-4 w-4" />
@@ -167,6 +167,22 @@ export function HowOrderingWorks() {
           </li>
         ))}
       </ol>
+
+      {/* Trade conversion bar */}
+      <div className="mt-8 flex flex-col items-center justify-between gap-4 rounded-2xl border border-border-subtle bg-surface-warm px-6 py-5 text-center md:flex-row md:text-left">
+        <p className="text-sm leading-relaxed text-ink-600">
+          <span className="font-display font-extrabold text-ink-900">Buying for a business?</span>{" "}
+          Get verified for trade ordering, quote-led pricing and a dedicated verification desk.
+        </p>
+        <div className="flex shrink-0 flex-wrap justify-center gap-3">
+          <ButtonLink href="/account/signup" variant="primary" size="sm">
+            Open a trade account
+          </ButtonLink>
+          <ButtonLink href="/contact" variant="outline" size="sm">
+            Request a quote
+          </ButtonLink>
+        </div>
+      </div>
     </section>
   );
 }

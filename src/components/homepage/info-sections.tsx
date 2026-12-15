@@ -37,8 +37,8 @@ const valueProps = [
   },
   {
     icon: MapPin,
-    title: "Convenient Nigerian ordering",
-    body: "NGN pricing, local delivery options and support that understands how you buy here.",
+    title: "Nigerian trade ordering",
+    body: "Quote-led pricing in Naira, local delivery options and a team that understands how parts are bought here.",
   },
 ];
 
@@ -47,9 +47,9 @@ export function WhyPluck() {
     <section className="container-x py-14 md:py-20">
       <SectionHeading
         eyebrow="Why Pluck Automobile"
-        title="Built for drivers who need the right part, the first time"
+        title="Built for buyers who need the right part, the first time"
         align="center"
-        description="We don't claim what we can't back up. What we do: help you find, verify and order parts with clarity."
+        description="We don't claim what we can't back up. We help trade buyers find, verify and order parts with clarity — and show our work on every record."
       />
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {valueProps.map((v, i) => (
@@ -228,64 +228,100 @@ export function Newsletter() {
 
   return (
     <section className="container-x pb-16">
-      <div className="speed-stripes relative overflow-hidden rounded-2xl bg-gradient-to-br from-brand-900 via-brand-800 to-brand-950 px-6 py-10 text-center md:px-10">
-        <div className="relative z-10 mx-auto max-w-xl">
-          <h2 className="font-display text-xl font-extrabold text-white md:text-2xl">
-            Get new arrivals & fitment tips
-          </h2>
-          <p className="mt-2 text-sm text-brand-100/85">
-            Occasional emails when useful catalogue records land. No spam — unsubscribe anytime.
-          </p>
-          <form
-            onSubmit={async (e) => {
-              e.preventDefault();
-              if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-                toast.error("Enter a valid email address.");
-                return;
-              }
-              try {
-                const res = await fetch("/api/requests", {
-                  method: "POST",
-                  headers: { "Content-Type": "application/json" },
-                  body: JSON.stringify({
-                    kind: "contact",
-                    payload: {
-                      name: "Newsletter subscriber",
-                      phone: "00000000000",
-                      email,
-                      subject: "Newsletter subscription",
-                      message: `Subscribe ${email} to the Pluck Automobile mailing list.`,
-                    },
-                  }),
-                });
-                if (!res.ok) {
-                  toast.error("Could not subscribe right now — please try again.");
+      {/* Layered like the hero: solid base + gradient layer + stripes as its
+          own layer — speed-stripes and gradient must not share background-image. */}
+      <div className="relative overflow-hidden rounded-2xl bg-brand-950 px-6 py-10 md:px-10 md:py-12">
+        <div
+          className="absolute inset-0 bg-gradient-to-br from-brand-900 via-brand-800 to-brand-950"
+          aria-hidden
+        />
+        <div className="speed-stripes absolute inset-0" aria-hidden />
+        <div className="relative z-10 grid items-center gap-8 lg:grid-cols-2 lg:gap-12">
+          {/* Trade account CTA */}
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[0.22em] text-gold-400">
+              Trade accounts
+            </p>
+            <h2 className="mt-2 font-display text-xl font-extrabold text-white md:text-2xl">
+              Ready to source parts with confidence?
+            </h2>
+            <p className="mt-2 max-w-md text-sm leading-relaxed text-brand-100/85">
+              Open a business account, complete verification with our team and manage your orders
+              from one place — with fitment status on every record you buy against.
+            </p>
+            <div className="mt-5 flex flex-wrap gap-3">
+              <ButtonLink href="/account/signup" variant="gold" size="lg">
+                Open a trade account
+              </ButtonLink>
+              <ButtonLink
+                href="/contact"
+                variant="outline"
+                size="lg"
+                className="border-white/30 bg-white/10 text-white hover:border-white/60 hover:bg-white/15"
+              >
+                Talk to the team
+              </ButtonLink>
+            </div>
+          </div>
+
+          {/* Trade bulletin signup */}
+          <div className="rounded-2xl border border-white/15 bg-white/5 p-5 backdrop-blur-sm md:p-6">
+            <h3 className="font-display text-base font-bold text-white">Join the trade bulletin</h3>
+            <p className="mt-1.5 text-[13px] leading-relaxed text-brand-100/85">
+              New catalogue records, fitment tips and stock updates for trade buyers. No spam —
+              unsubscribe anytime.
+            </p>
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                  toast.error("Enter a valid email address.");
                   return;
                 }
-              } catch {
-                toast.error("Network error — please try again.");
-                return;
-              }
-              setDone(true);
-              toast.success("You're subscribed — thank you!");
-            }}
-            className="mx-auto mt-5 flex max-w-md gap-2"
-          >
-            <label htmlFor="newsletter-email" className="sr-only">
-              Email address
-            </label>
-            <input
-              id="newsletter-email"
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="your@email.com"
-              className="h-12 min-w-0 flex-1 rounded-full border border-white/20 bg-white/10 px-5 text-sm text-white placeholder:text-brand-200/60 focus:border-gold-400 focus:outline-none"
-            />
-            <Button type="submit" variant="gold" disabled={done} className="h-12 shrink-0 px-6">
-              {done ? "Subscribed" : "Subscribe"}
-            </Button>
-          </form>
+                try {
+                  const res = await fetch("/api/requests", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                      kind: "contact",
+                      payload: {
+                        name: "Newsletter subscriber",
+                        phone: "00000000000",
+                        email,
+                        subject: "Newsletter subscription",
+                        message: `Subscribe ${email} to the Pluck Automobile mailing list.`,
+                      },
+                    }),
+                  });
+                  if (!res.ok) {
+                    toast.error("Could not subscribe right now — please try again.");
+                    return;
+                  }
+                } catch {
+                  toast.error("Network error — please try again.");
+                  return;
+                }
+                setDone(true);
+                toast.success("You're subscribed — thank you!");
+              }}
+              className="mt-4 flex gap-2"
+            >
+              <label htmlFor="newsletter-email" className="sr-only">
+                Email address
+              </label>
+              <input
+                id="newsletter-email"
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="your@business.com"
+                className="h-12 min-w-0 flex-1 rounded-xl border border-white/20 bg-white/10 px-4 text-sm text-white placeholder:text-brand-200/60 focus:border-gold-400 focus:outline-none"
+              />
+              <Button type="submit" variant="gold" disabled={done} className="h-12 shrink-0 px-5">
+                {done ? "Subscribed" : "Subscribe"}
+              </Button>
+            </form>
+          </div>
         </div>
       </div>
     </section>

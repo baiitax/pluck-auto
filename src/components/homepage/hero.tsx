@@ -2,14 +2,16 @@
 
 import { ButtonLink } from "@/components/ui/button";
 import { SearchBar } from "@/components/search/search-bar";
+import { categories, vehicleModels } from "@/data/catalogue";
 import { motion } from "framer-motion";
 import { ArrowRight, BadgeCheck, Search, Wrench } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
 
 const stats = [
-  { value: "Part-number", label: "exact search" },
-  { value: "Vehicle-fit", label: "discovery" },
-  { value: "NGN ₦", label: "local pricing" },
+  { value: `${categories.length}`, label: "subsystem categories" },
+  { value: `${vehicleModels.length}`, label: "vehicle models covered" },
+  { value: "Quote-led", label: "trade pricing in ₦" },
 ];
 
 export function Hero() {
@@ -39,7 +41,7 @@ export function Hero() {
           >
             <span className="inline-flex items-center gap-2 rounded-full border border-gold-500/40 bg-gold-500/10 px-3.5 py-1.5 text-[11.5px] font-bold uppercase tracking-[0.16em] text-gold-300">
               <BadgeCheck className="h-3.5 w-3.5" />
-              Nigerian spare-parts sourcing, verified
+              B2B spare-parts sourcing · Nigeria
             </span>
 
             <h1 className="mt-5 font-display text-[2.4rem] font-extrabold leading-[1.06] tracking-tight text-white sm:text-5xl lg:text-[3.6rem]">
@@ -51,9 +53,9 @@ export function Hero() {
             </h1>
 
             <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-ink-200 md:text-base">
-              Pluck Automobile helps you search by part number, match parts to your vehicle and
-              order with confidence — starting with Chery Tiggo and a growing verified supplier
-              catalogue for Nigerian drivers.
+              The B2B parts catalogue for Nigerian workshops, parts dealers and fleets — search by
+              part number, match parts to your vehicle, and order against documented fitment
+              verification. No guessed specs. No invented prices.
             </p>
           </motion.div>
 
@@ -85,6 +87,21 @@ export function Hero() {
               <ArrowRight className="h-4 w-4" />
             </ButtonLink>
           </motion.div>
+
+          <motion.p
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.5, delay: 0.3 }}
+            className="mt-4 text-[13px] text-ink-300"
+          >
+            Buying for a business?{" "}
+            <Link
+              href="/account/signup"
+              className="font-bold text-gold-300 underline-offset-4 transition hover:text-gold-200 hover:underline"
+            >
+              Open a trade account →
+            </Link>
+          </motion.p>
 
           <motion.dl
             initial={{ opacity: 0 }}
