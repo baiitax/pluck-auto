@@ -37,7 +37,7 @@ export default async function VehiclesPage({
   const results = makeSlug ? getProductsForVehicle(makeSlug, modelSlug) : [];
 
   // Quick links to models that actually have catalogue records.
-  const popular = ["tiggo", "arrizo5", "s5", "vigus", "hs5", "a5"]
+  const popular = ["tiggo", "arrizo5", "s5", "vigus", "jim-remax", "hs5", "a5"]
     .map((slug) => vehicleModels.find((m) => m.slug === slug))
     .filter((m): m is NonNullable<typeof m> => Boolean(m));
 

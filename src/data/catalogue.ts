@@ -123,4 +123,9 @@ export const suppliers: Supplier[] = [
     name: "Keyjoint",
     note: "Initial product-data reference and potential supplier. Not the owner or operator of this storefront.",
   },
+  {
+    slug: "pluck-catalogue",
+    name: "Pluck Catalogue",
+    note: "House catalogue of generic service parts — pricing, stock and exact fitment confirmed on request.",
+  },
 ];

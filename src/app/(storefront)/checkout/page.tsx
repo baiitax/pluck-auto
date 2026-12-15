@@ -341,7 +341,7 @@ export default function CheckoutPage() {
               <li key={line.productId} className="flex gap-3">
                 { }
                 <img
-                  src={line.image ?? "/products/placeholder-part.svg"}
+                  src={line.image ?? "/products/placeholder-part.jpg"}
                   alt=""
                   className="h-12 w-12 shrink-0 rounded-lg object-cover"
                 />

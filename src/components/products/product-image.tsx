@@ -30,7 +30,7 @@ export function ProductImage({
   zoomOnHover?: boolean;
 }) {
   const [failed, setFailed] = useState(false);
-  const src = failed ? "/products/placeholder-part.svg" : media?.src ?? "/products/placeholder-part.svg";
+  const src = failed ? "/products/placeholder-part.jpg" : media?.src ?? "/products/placeholder-part.jpg";
   const isRaster = /\.(jpg|jpeg|png|webp|avif)(\?|$)/i.test(src);
 
   return (

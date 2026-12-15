@@ -42,7 +42,7 @@ export default function CategoriesPage() {
               <div className="relative aspect-[8/5] overflow-hidden bg-ink-950">
                 { }
                 <img
-                  src={`/categories/${c.slug}.svg`}
+                  src={`/categories/${c.slug}.jpg`}
                   alt=""
                   aria-hidden
                   loading="lazy"

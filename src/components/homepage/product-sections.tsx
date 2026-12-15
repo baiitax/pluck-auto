@@ -91,11 +91,23 @@ export function PopularModels() {
             const make = vehicleMakes.find((mk) => mk.slug === m.makeSlug);
             const count = getProductsForVehicle(m.makeSlug, m.slug).length;
             return (
-              <Link
-                key={m.slug}
-                href={`/vehicles/${m.makeSlug}/${m.slug}`}
-                className="group rounded-xl border border-ink-700 bg-ink-900/60 p-4 transition hover:border-gold-500/60 hover:bg-ink-900"
-              >
+            <Link
+              key={m.slug}
+              href={`/vehicles/${m.makeSlug}/${m.slug}`}
+              className="group overflow-hidden rounded-xl border border-ink-700 bg-ink-900/60 transition hover:border-gold-500/60 hover:bg-ink-900"
+            >
+              <div className="relative aspect-[16/10] overflow-hidden bg-ink-950">
+                <img
+                  src={`/vehicles/${m.makeSlug}-${m.slug}.jpg`}
+                  alt=""
+                  aria-hidden
+                  loading="lazy"
+                  decoding="async"
+                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-ink-900/75 via-transparent to-transparent" />
+              </div>
+              <div className="p-4">
                 <span className="text-[10.5px] font-bold uppercase tracking-widest text-gold-400">
                   {make?.name}
                 </span>
@@ -105,7 +117,8 @@ export function PopularModels() {
                 <p className="mt-2 text-[11.5px] text-ink-400">
                   {count} {count === 1 ? "record" : "records"} in catalogue
                 </p>
-              </Link>
+              </div>
+            </Link>
             );
           })}
         </div>

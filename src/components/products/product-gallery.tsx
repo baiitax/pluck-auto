@@ -21,7 +21,7 @@ export function ProductGallery({
       ? media
       : [
           {
-            src: "/products/placeholder-part.svg",
+            src: "/products/placeholder-part.jpg",
             alt: `${productName} — verified product photograph pending`,
             width: 800,
             height: 800,

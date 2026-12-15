@@ -93,7 +93,7 @@ export function CartDrawer() {
                         >
                           { }
                           <img
-                            src={line.image ?? "/products/placeholder-part.svg"}
+                            src={line.image ?? "/products/placeholder-part.jpg"}
                             alt={line.name}
                             className="h-full w-full object-cover"
                           />

@@ -40,7 +40,7 @@ export function CategoryGrid() {
               <div className="relative aspect-[8/5] overflow-hidden">
                 { }
                 <img
-                  src={`/categories/${category.slug}.svg`}
+                  src={`/categories/${category.slug}.jpg`}
                   alt=""
                   aria-hidden
                   loading="lazy"

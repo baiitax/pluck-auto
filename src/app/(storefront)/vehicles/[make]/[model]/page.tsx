@@ -72,6 +72,32 @@ export default async function VehicleModelPage({ params }: Params) {
         </ButtonLink>
       </header>
 
+      <div className="relative mb-8 overflow-hidden rounded-2xl border border-border-subtle bg-ink-950 shadow-card">
+        <div className="relative aspect-[16/7] w-full">
+          <img
+            src={`/vehicles/${make}-${model}.jpg`}
+            alt={`${makeRow.name} ${modelRow.name} — representative vehicle visual`}
+            className="h-full w-full object-cover"
+            loading="lazy"
+            decoding="async"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-ink-950/85 via-ink-950/10 to-transparent" />
+          <div className="absolute inset-x-0 bottom-0 flex flex-wrap items-end justify-between gap-2 p-5">
+            <div>
+              <p className="text-[11px] font-bold uppercase tracking-widest text-gold-400">
+                Vehicle visual
+              </p>
+              <p className="mt-1 font-display text-lg font-bold text-white">
+                {makeRow.name} {modelRow.name}
+              </p>
+            </div>
+            <p className="hidden text-[11.5px] text-ink-300 sm:block">
+              Representative image — confirm exact trim when requesting parts
+            </p>
+          </div>
+        </div>
+      </div>
+
       {results.length > 0 ? (
         <div className="grid grid-cols-2 gap-3.5 md:grid-cols-3 lg:grid-cols-4">
           {results.map((p, i) => (
