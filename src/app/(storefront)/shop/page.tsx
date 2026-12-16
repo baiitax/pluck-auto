@@ -10,11 +10,19 @@ import { EmptyState, ProductCardSkeleton } from "@/components/ui/feedback";
 import { ButtonLink } from "@/components/ui/button";
 import { applyFilters, getCategory, getBrand, paginate } from "@/lib/catalogue";
 import { allProducts } from "@/lib/catalogue";
+import { categories } from "@/data/catalogue";
 import { cn } from "@/lib/utils";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { SearchX, ChevronLeft, ChevronRight } from "lucide-react";
+import {
+  SearchX,
+  ChevronLeft,
+  ChevronRight,
+  BadgeCheck,
+  ClipboardList,
+  Banknote,
+} from "lucide-react";
 
 export const metadata: Metadata = {
   title: "Shop Spare Parts",
@@ -28,6 +36,22 @@ type SearchParams = Record<string, string | string[] | undefined>;
 function pick(params: SearchParams, key: string): string | undefined {
   const v = params[key];
   return Array.isArray(v) ? v[0] : v;
+}
+
+/** Windowed page numbers with leading/trailing/interior ellipses. */
+function pageNumbers(current: number, total: number): (number | "…")[] {
+  if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1);
+  const sorted = [...new Set([1, total, current, current - 1, current + 1])]
+    .filter((p) => p >= 1 && p <= total)
+    .sort((a, b) => a - b);
+  const out: (number | "…")[] = [];
+  let prev = 0;
+  for (const p of sorted) {
+    if (p - prev > 1) out.push("…");
+    out.push(p);
+    prev = p;
+  }
+  return out;
 }
 
 export default async function ShopPage({
@@ -93,11 +117,15 @@ export default async function ShopPage({
         </nav>
         <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
           <div>
+            <p className="mb-1.5 text-xs font-bold uppercase tracking-[0.22em] text-gold-600">
+              Verified supplier catalogue
+            </p>
             <h1 className="font-display text-2xl font-extrabold tracking-tight text-ink-950 md:text-3xl">
               {q ? `Results for “${q}”` : category ? category.name : brand ? `${brand.name} parts` : "Spare Parts Catalogue"}
             </h1>
             <p className="mt-1.5 text-sm text-ink-500">
-              {total} {total === 1 ? "record" : "records"}
+              <span className="font-bold text-ink-800">{total}</span>{" "}
+              {total === 1 ? "record" : "records"}
               {q && " matching your search"} · prices shown only when supplier-verified
             </p>
           </div>
@@ -112,6 +140,50 @@ export default async function ShopPage({
             </Suspense>
           </div>
         </div>
+
+        {/* Trust strip */}
+        <ul className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 rounded-xl border border-border-subtle bg-surface px-4 py-3 text-[12.5px] font-semibold text-ink-600">
+          <li className="flex items-center gap-1.5">
+            <BadgeCheck className="h-4 w-4 text-brand-600" /> Supplier-verified records only
+          </li>
+          <li className="flex items-center gap-1.5">
+            <ClipboardList className="h-4 w-4 text-brand-600" /> Fitment status on every SKU
+          </li>
+          <li className="flex items-center gap-1.5">
+            <Banknote className="h-4 w-4 text-brand-600" /> NGN pricing · no blind charges
+          </li>
+        </ul>
+
+        {/* Quick category chips */}
+        <nav aria-label="Quick category filters" className="mt-4 -mx-4 px-4 sm:mx-0 sm:px-0">
+          <div className="no-scrollbar flex gap-2 overflow-x-auto pb-1">
+            <Link
+              href="/shop"
+              className={cn(
+                "shrink-0 rounded-full border px-3.5 py-1.5 text-[12.5px] font-bold transition",
+                !filter.category
+                  ? "border-brand-700 bg-brand-800 text-white"
+                  : "border-ink-200 bg-white text-ink-600 hover:border-ink-400",
+              )}
+            >
+              All parts
+            </Link>
+            {categories.map((c) => (
+              <Link
+                key={c.slug}
+                href={`/shop?category=${c.slug}`}
+                className={cn(
+                  "shrink-0 rounded-full border px-3.5 py-1.5 text-[12.5px] font-bold transition",
+                  filter.category === c.slug
+                    ? "border-brand-700 bg-brand-800 text-white"
+                    : "border-ink-200 bg-white text-ink-600 hover:border-ink-400",
+                )}
+              >
+                {c.name}
+              </Link>
+            ))}
+          </div>
+        </nav>
       </header>
 
       <div className="mb-5 flex flex-col gap-3 lg:hidden">
@@ -134,10 +206,15 @@ export default async function ShopPage({
               <ActiveFilters />
             </Suspense>
           </div>
+          <div className="mb-4 lg:hidden">
+            <Suspense fallback={null}>
+              <ActiveFilters />
+            </Suspense>
+          </div>
 
           <Suspense
             fallback={
-              <div className="grid grid-cols-2 gap-3.5 md:grid-cols-3 xl:grid-cols-4">
+              <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-4">
                 {Array.from({ length: 8 }).map((_, i) => (
                   <ProductCardSkeleton key={i} />
                 ))}
@@ -145,7 +222,7 @@ export default async function ShopPage({
             }
           >
             {pageData.items.length > 0 ? (
-              <div className="grid grid-cols-2 gap-3.5 md:grid-cols-3 xl:grid-cols-4">
+              <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-4">
                 {pageData.items.map((product, i) => (
                   <ProductCard key={product.id} product={product} index={i} />
                 ))}
@@ -172,46 +249,58 @@ export default async function ShopPage({
           </Suspense>
 
           {pageData.totalPages > 1 && (
-            <nav aria-label="Pagination" className="mt-8 flex items-center justify-center gap-2">
-              {pageData.page > 1 ? (
-                <Link
-                  href={buildHref(pageData.page - 1)}
-                  className="inline-flex h-10 items-center gap-1 rounded-full border border-ink-200 px-4 text-sm font-semibold text-ink-700 transition hover:border-ink-400"
-                >
-                  <ChevronLeft className="h-4 w-4" /> Prev
-                </Link>
-              ) : (
-                <span className="inline-flex h-10 items-center gap-1 rounded-full border border-ink-100 px-4 text-sm font-semibold text-ink-300">
-                  <ChevronLeft className="h-4 w-4" /> Prev
-                </span>
-              )}
-              {Array.from({ length: pageData.totalPages }).map((_, i) => (
-                <Link
-                  key={i}
-                  href={buildHref(i + 1)}
-                  aria-current={pageData.page === i + 1 ? "page" : undefined}
-                  className={cn(
-                    "inline-flex h-10 w-10 items-center justify-center rounded-full text-sm font-bold transition",
-                    pageData.page === i + 1
-                      ? "bg-brand-800 text-white"
-                      : "border border-ink-200 text-ink-700 hover:border-ink-400",
-                  )}
-                >
-                  {i + 1}
-                </Link>
-              ))}
-              {pageData.page < pageData.totalPages ? (
-                <Link
-                  href={buildHref(pageData.page + 1)}
-                  className="inline-flex h-10 items-center gap-1 rounded-full border border-ink-200 px-4 text-sm font-semibold text-ink-700 transition hover:border-ink-400"
-                >
-                  Next <ChevronRight className="h-4 w-4" />
-                </Link>
-              ) : (
-                <span className="inline-flex h-10 items-center gap-1 rounded-full border border-ink-100 px-4 text-sm font-semibold text-ink-300">
-                  Next <ChevronRight className="h-4 w-4" />
-                </span>
-              )}
+            <nav aria-label="Pagination" className="mt-8">
+              <p className="mb-3 text-center text-[13px] font-semibold text-ink-500">
+                Page <span className="text-ink-900">{pageData.page}</span> of{" "}
+                {pageData.totalPages} · {total} records
+              </p>
+              <div className="flex flex-wrap items-center justify-center gap-2">
+                {pageData.page > 1 ? (
+                  <Link
+                    href={buildHref(pageData.page - 1)}
+                    className="inline-flex h-10 items-center gap-1 rounded-full border border-ink-200 px-4 text-sm font-semibold text-ink-700 transition hover:border-ink-400 hover:bg-ink-50"
+                  >
+                    <ChevronLeft className="h-4 w-4" /> Prev
+                  </Link>
+                ) : (
+                  <span className="inline-flex h-10 items-center gap-1 rounded-full border border-ink-100 px-4 text-sm font-semibold text-ink-300">
+                    <ChevronLeft className="h-4 w-4" /> Prev
+                  </span>
+                )}
+                {pageNumbers(pageData.page, pageData.totalPages).map((p, i) =>
+                  p === "…" ? (
+                    <span key={`gap-${i}`} className="px-1 text-ink-400">
+                      …
+                    </span>
+                  ) : (
+                    <Link
+                      key={p}
+                      href={buildHref(p as number)}
+                      aria-current={pageData.page === p ? "page" : undefined}
+                      className={cn(
+                        "inline-flex h-10 w-10 items-center justify-center rounded-full text-sm font-bold transition",
+                        pageData.page === p
+                          ? "bg-brand-800 text-white shadow-card"
+                          : "border border-ink-200 text-ink-700 hover:border-ink-400 hover:bg-ink-50",
+                      )}
+                    >
+                      {p}
+                    </Link>
+                  ),
+                )}
+                {pageData.page < pageData.totalPages ? (
+                  <Link
+                    href={buildHref(pageData.page + 1)}
+                    className="inline-flex h-10 items-center gap-1 rounded-full border border-ink-200 px-4 text-sm font-semibold text-ink-700 transition hover:border-ink-400 hover:bg-ink-50"
+                  >
+                    Next <ChevronRight className="h-4 w-4" />
+                  </Link>
+                ) : (
+                  <span className="inline-flex h-10 items-center gap-1 rounded-full border border-ink-100 px-4 text-sm font-semibold text-ink-300">
+                    Next <ChevronRight className="h-4 w-4" />
+                  </span>
+                )}
+              </div>
             </nav>
           )}
         </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import { AvailabilityBadge, Badge, PriceBadge } from "@/components/ui/badge";
+import { AvailabilityBadge, Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ProductImage } from "@/components/products/product-image";
 import { useCart } from "@/hooks/use-cart";
@@ -49,7 +49,7 @@ export function ProductCard({
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-40px" }}
       transition={{ duration: 0.4, delay: Math.min(index * 0.05, 0.3), ease: [0.22, 1, 0.36, 1] }}
-      className="group relative flex h-full flex-col overflow-hidden rounded-[var(--radius-card)] border border-border-subtle bg-white shadow-card transition-all duration-300 hover:-translate-y-1 hover:shadow-card-hover"
+      className="@container group relative flex h-full flex-col overflow-hidden rounded-[var(--radius-card)] border border-border-subtle bg-white shadow-card transition-all duration-300 hover:-translate-y-1 hover:border-brand-200 hover:shadow-card-hover"
     >
       <Link
         href={`/product/${product.slug}`}
@@ -63,25 +63,29 @@ export function ProductCard({
           sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
         />
         {awaiting && (
-          <span className="absolute bottom-3 left-3 z-10">
+          <span className="absolute bottom-2.5 left-2.5 z-10 @min-[380px]:bottom-3 @min-[380px]:left-3">
             <Badge tone="gold">Awaiting verification</Badge>
           </span>
         )}
       </Link>
 
-      <div className="flex flex-1 flex-col gap-2.5 p-4">
-        <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-ink-400">
+      <div className="flex flex-1 flex-col gap-2 p-3 @min-[380px]:gap-2.5 @min-[380px]:p-4">
+        <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-[11px] font-semibold uppercase tracking-wider text-ink-400">
           {product.partNumber ? (
-            <span className="rounded bg-ink-100 px-1.5 py-0.5 font-mono tracking-normal text-ink-700">
+            <span className="max-w-full truncate rounded bg-ink-100 px-1.5 py-0.5 font-mono tracking-normal text-ink-700">
               {product.partNumber}
             </span>
           ) : (
-            <span>Part no. pending</span>
+            <span className="truncate">Part no. pending</span>
           )}
-          {product.brandSlug && <span className="text-brand-700">{product.brandSlug.toUpperCase()}</span>}
+          {product.brandSlug && (
+            <span className="ml-auto shrink-0 rounded bg-brand-50 px-1.5 py-0.5 text-[10px] font-bold tracking-wide text-brand-700">
+              {product.brandSlug.toUpperCase()}
+            </span>
+          )}
         </div>
 
-        <h3 className="font-display text-[15px] font-bold leading-snug text-ink-950">
+        <h3 className="line-clamp-2 font-display text-[14px] font-bold leading-snug text-ink-950 @min-[380px]:text-[15px]">
           <Link href={`/product/${product.slug}`} className="transition hover:text-brand-700">
             {product.name}
           </Link>
@@ -89,23 +93,27 @@ export function ProductCard({
 
         <div className="flex flex-wrap items-center gap-1.5">
           <AvailabilityBadge status={product.availability} />
-          {product.priceStatus !== "verified" && <PriceBadge status={product.priceStatus} />}
         </div>
 
         <div className="mt-auto pt-1">
           {product.priceStatus === "verified" && typeof product.priceNgn === "number" ? (
-            <p className="font-display text-lg font-extrabold tracking-tight text-brand-800">
+            <p className="font-display text-base font-extrabold tracking-tight text-brand-800 @min-[380px]:text-lg">
               {formatNgn(product.priceNgn)}
             </p>
+          ) : product.priceStatus === "unverified" ? (
+            <p className="font-display text-sm font-extrabold tracking-tight text-gold-700 @min-[380px]:text-[15px]">
+              Price pending
+            </p>
           ) : (
-            <p className="text-sm font-medium text-ink-500">Price on request</p>
+            <p className="text-[13px] font-medium text-ink-500 @min-[380px]:text-sm">Price on request</p>
           )}
         </div>
 
-        <div className="mt-1 flex gap-2">
+        {/* Buttons stack on very narrow cards, sit side-by-side once the card has room */}
+        <div className="mt-1 flex flex-col gap-2 @min-[260px]:flex-row">
           <Link
             href={`/product/${product.slug}`}
-            className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-full border border-ink-200 text-[13px] font-semibold text-ink-800 transition hover:border-ink-400 hover:bg-ink-50"
+            className="inline-flex h-9 w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-ink-200 px-3 text-[12.5px] font-semibold text-ink-800 transition hover:border-ink-400 hover:bg-ink-50 @min-[260px]:flex-1 @min-[380px]:h-10 @min-[380px]:text-[13px]"
           >
             View Details <ArrowRight className="h-3.5 w-3.5" />
           </Link>
@@ -114,7 +122,7 @@ export function ProductCard({
             variant={justAdded ? "gold" : "primary"}
             onClick={handleAdd}
             aria-label={`Add ${product.name} to cart`}
-            className="h-10 flex-1 rounded-full"
+            className="h-9 w-full whitespace-nowrap @min-[260px]:flex-1 @min-[380px]:h-10"
           >
             {justAdded ? (
               <>
@@ -128,7 +136,7 @@ export function ProductCard({
           </Button>
         </div>
         {!purchasable && (
-          <p className="text-[11px] leading-tight text-ink-400">
+          <p className="line-clamp-2 text-[11px] leading-tight text-ink-400 @min-[210px]:line-clamp-none">
             Price not yet verified — added items are converted to a{" "}
             <Link
               href={`/contact#verification?part=${encodeURIComponent(product.partNumber ?? product.supplierName)}&product=${encodeURIComponent(product.name)}`}

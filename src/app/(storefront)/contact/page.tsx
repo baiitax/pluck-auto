@@ -109,24 +109,64 @@ export default function ContactPage() {
       </div>
 
       {/* Verification form */}
-      <section id="verification" className="mb-12 scroll-mt-24 rounded-2xl border border-border-subtle bg-white p-6 shadow-card md:p-8">
-        <div className="mb-5 flex items-start gap-3">
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-800 text-gold-300">
-            <ShieldCheck className="h-5 w-5" />
-          </span>
-          <div>
-            <h2 className="font-display text-lg font-extrabold text-ink-950">
-              Part verification request
-            </h2>
-            <p className="mt-1 text-sm leading-relaxed text-ink-500">
-              Tell us your vehicle and the part you need. Our team checks the record manually —
-              including when the record is incomplete. We never confirm compatibility by guesswork.
-            </p>
+      <section id="verification" className="mb-12 scroll-mt-24 overflow-hidden rounded-2xl border border-border-subtle bg-white shadow-card">
+        <div className="border-b border-border-subtle bg-surface px-6 py-6 md:px-8">
+          <div className="flex items-start gap-3">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-800 text-gold-300">
+              <ShieldCheck className="h-5 w-5" />
+            </span>
+            <div>
+              <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-gold-600">
+                Fitment confirmation
+              </p>
+              <h2 className="mt-0.5 font-display text-lg font-extrabold text-ink-950">
+                Part verification request
+              </h2>
+              <p className="mt-1 text-sm leading-relaxed text-ink-500">
+                Tell us your vehicle and the part you need. Our team checks the record manually —
+                including when the record is incomplete. We never confirm compatibility by
+                guesswork.
+              </p>
+            </div>
           </div>
+
+          {/* How it works */}
+          <ol className="mt-5 grid gap-3 sm:grid-cols-3">
+            {[
+              {
+                step: "1",
+                title: "Send your details",
+                text: "Vehicle make, model, engine and the part you need — part number if you have one.",
+              },
+              {
+                step: "2",
+                title: "We check the register",
+                text: "A team member matches it against confirmed supplier records. No guesswork.",
+              },
+              {
+                step: "3",
+                title: "You get a verified answer",
+                text: "Fitment status, price and availability confirmed before any payment.",
+              },
+            ].map((s) => (
+              <li
+                key={s.step}
+                className="rounded-xl border border-border-subtle bg-white p-4"
+              >
+                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-brand-800 font-display text-[11px] font-extrabold text-gold-300">
+                  {s.step}
+                </span>
+                <p className="mt-2.5 text-[13px] font-bold text-ink-900">{s.title}</p>
+                <p className="mt-1 text-[12.5px] leading-relaxed text-ink-500">{s.text}</p>
+              </li>
+            ))}
+          </ol>
         </div>
-        <Suspense fallback={<div className="skeleton h-64 rounded-xl" />}>
-          <CompatibilityForm />
-        </Suspense>
+        <div className="px-6 py-6 md:px-8 md:py-7">
+          <Suspense fallback={<div className="skeleton h-64 rounded-xl" />}>
+            <CompatibilityForm />
+          </Suspense>
+        </div>
       </section>
 
       {/* Contact form */}

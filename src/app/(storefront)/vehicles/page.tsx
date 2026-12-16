@@ -37,9 +37,16 @@ export default async function VehiclesPage({
   const results = makeSlug ? getProductsForVehicle(makeSlug, modelSlug) : [];
 
   // Quick links to models that actually have catalogue records.
-  const popular = ["tiggo", "arrizo5", "s5", "vigus", "jim-remax", "hs5", "a5"]
-    .map((slug) => vehicleModels.find((m) => m.slug === slug))
-    .filter((m): m is NonNullable<typeof m> => Boolean(m));
+  const preferred = ["tiggo", "arrizo5", "s5", "vigus", "jim-remax", "hs5", "a5"];
+  const withRecords = vehicleModels.filter(
+    (m) => getProductsForVehicle(m.makeSlug, m.slug).length > 0,
+  );
+  const popular = [
+    ...preferred
+      .map((slug) => withRecords.find((m) => m.slug === slug))
+      .filter((m): m is NonNullable<typeof m> => Boolean(m)),
+    ...withRecords.filter((m) => !preferred.includes(m.slug)),
+  ].slice(0, 8);
 
   return (
     <div className="container-x pb-20 pt-24 md:pt-28">
@@ -88,27 +95,37 @@ export default async function VehiclesPage({
                 description="Pick a manufacturer, then a model. We'll show only the parts that have fitment records for that combination — or tell you honestly when the record is incomplete."
               />
               <div className="mt-6 grid gap-4 md:grid-cols-2">
-                <div className="rounded-2xl border border-border-subtle bg-white p-5">
+                <div className="rounded-2xl border border-border-subtle bg-white p-5 shadow-card">
                   <h2 className="flex items-center gap-2 font-display text-sm font-extrabold text-ink-900">
                     <Car className="h-4 w-4 text-brand-600" /> Vehicles with live records
                   </h2>
                   <p className="mt-1.5 text-[13px] text-ink-500">
                     Jump straight to a model that already has fitment records in the catalogue.
                   </p>
-                  <div className="mt-3.5 flex flex-wrap gap-2">
-                    {popular.map((m) => (
-                      <Link
-                        key={m.slug}
-                        href={`/vehicles/${m.makeSlug}/${m.slug}`}
-                        className="group rounded-full border border-ink-200 bg-surface px-3.5 py-2 text-[13px] font-bold text-ink-700 transition hover:border-brand-500 hover:bg-brand-50 hover:text-brand-700"
-                      >
-                        {getMake(m.makeSlug)?.name} {m.name}
-                        <ArrowRight className="ml-1.5 inline h-3.5 w-3.5 transition group-hover:translate-x-0.5" />
-                      </Link>
-                    ))}
+                  <div className="mt-4 grid gap-2 sm:grid-cols-2">
+                    {popular.map((m) => {
+                      const count = getProductsForVehicle(m.makeSlug, m.slug).length;
+                      return (
+                        <Link
+                          key={m.slug}
+                          href={`/vehicles/${m.makeSlug}/${m.slug}`}
+                          className="group flex items-center justify-between gap-2 rounded-xl border border-ink-200 bg-surface px-3.5 py-3 transition hover:border-brand-500 hover:bg-brand-50"
+                        >
+                          <span className="min-w-0">
+                            <span className="block truncate text-[13px] font-bold text-ink-800 group-hover:text-brand-700">
+                              {getMake(m.makeSlug)?.name} {m.name}
+                            </span>
+                            <span className="block text-[11px] font-semibold text-ink-400">
+                              {count} {count === 1 ? "record" : "records"}
+                            </span>
+                          </span>
+                          <ArrowRight className="h-3.5 w-3.5 shrink-0 text-ink-400 transition group-hover:translate-x-0.5 group-hover:text-brand-600" />
+                        </Link>
+                      );
+                    })}
                   </div>
                 </div>
-                <div className="rounded-2xl border border-border-subtle bg-white p-5">
+                <div className="rounded-2xl border border-border-subtle bg-white p-5 shadow-card">
                   <h2 className="flex items-center gap-2 font-display text-sm font-extrabold text-ink-900">
                     <ClipboardCheck className="h-4 w-4 text-gold-600" /> What you&apos;ll see
                   </h2>
@@ -127,6 +144,10 @@ export default async function VehiclesPage({
                       confirms it manually.
                     </li>
                   </ul>
+                  <div className="mt-4 rounded-xl border border-dashed border-ink-200 bg-ink-50/60 p-3.5 text-[12.5px] leading-relaxed text-ink-500">
+                    Not sure which engine code you have? Submit the request anyway — we verify
+                    fitment manually before anything is quoted.
+                  </div>
                 </div>
               </div>
             </>
@@ -146,24 +167,51 @@ export default async function VehiclesPage({
             />
           ) : (
             <>
-              <div className="mb-5 rounded-2xl border border-border-subtle bg-white p-4 md:p-5">
-                <p className="text-[11px] font-bold uppercase tracking-widest text-ink-400">
-                  Showing results for
-                </p>
-                <p className="mt-1 font-display text-lg font-extrabold text-ink-950">
-                  {make?.name} {model?.name}
-                  {year && <span className="text-ink-500"> · {year}</span>}
-                  {engine && <span className="text-ink-500"> · {engine}</span>}
-                </p>
-                <p className="mt-1.5 text-[13px] text-ink-500">
-                  {results.length} {results.length === 1 ? "record" : "records"} ·{" "}
-                  <Link href="/contact#verification" className="font-semibold text-brand-700 underline">
+              {/* Vehicle identity card */}
+              <div className="mb-5 overflow-hidden rounded-2xl border border-border-subtle bg-white shadow-card">
+                <div className="flex flex-wrap items-start gap-3 bg-ink-950 px-4 py-3.5 text-white md:px-5">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white/10 text-gold-400">
+                    <Car className="h-4.5 w-4.5" />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-[10.5px] font-bold uppercase tracking-widest text-gold-400/90">
+                      Showing results for
+                    </p>
+                    <p className="mt-0.5 truncate font-display text-base font-extrabold tracking-tight md:text-lg">
+                      {make?.name} {model?.name}
+                    </p>
+                  </div>
+                  <Link
+                    href="/vehicles"
+                    className="rounded-full border border-white/25 px-3.5 py-1.5 text-[12px] font-bold text-white transition hover:bg-white/10"
+                  >
+                    Change vehicle
+                  </Link>
+                </div>
+                <div className="flex flex-wrap items-center gap-2 px-4 py-3 md:px-5">
+                  {year && (
+                    <span className="rounded-full border border-ink-200 bg-surface px-3 py-1 text-[12px] font-bold text-ink-600">
+                      Year {year}
+                    </span>
+                  )}
+                  {engine && (
+                    <span className="rounded-full border border-ink-200 bg-surface px-3 py-1 text-[12px] font-bold text-ink-600">
+                      {engine}
+                    </span>
+                  )}
+                  <span className="rounded-full border border-brand-200 bg-brand-50 px-3 py-1 text-[12px] font-bold text-brand-800">
+                    {results.length} {results.length === 1 ? "record" : "records"}
+                  </span>
+                  <Link
+                    href="/contact#verification"
+                    className="ml-auto text-[12.5px] font-semibold text-brand-700 underline underline-offset-2 hover:text-brand-900"
+                  >
                     can&apos;t see your part? request verification
                   </Link>
-                </p>
+                </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3.5 md:grid-cols-3">
+              <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3">
                 {results.map((p, i) => (
                   <ProductCard key={p.id} product={p} index={i} />
                 ))}
