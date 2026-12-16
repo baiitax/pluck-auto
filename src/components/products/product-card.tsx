@@ -92,7 +92,9 @@ export function ProductCard({
         </h3>
 
         <div className="flex flex-wrap items-center gap-1.5">
-          <AvailabilityBadge status={product.availability} />
+          {product.availability !== "unknown" && (
+            <AvailabilityBadge status={product.availability} />
+          )}
         </div>
 
         <div className="mt-auto pt-1">
@@ -104,9 +106,7 @@ export function ProductCard({
             <p className="font-display text-sm font-extrabold tracking-tight text-gold-700 @min-[380px]:text-[15px]">
               Price pending
             </p>
-          ) : (
-            <p className="text-[13px] font-medium text-ink-500 @min-[380px]:text-sm">Price on request</p>
-          )}
+          ) : null}
         </div>
 
         {/* Buttons stack on very narrow cards, sit side-by-side once the card has room */}
