@@ -6,12 +6,14 @@ import { siteConfig } from "@/config/site";
 import { useCart } from "@/hooks/use-cart";
 import { useScrollDirection } from "@/hooks/use-utils";
 import { cn } from "@/lib/utils";
+import { createBrowserClient } from "@supabase/ssr";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   Menu,
   Phone,
   Search,
   ShoppingCart,
+  User,
   X,
 } from "lucide-react";
 import Link from "next/link";
@@ -24,6 +26,31 @@ export function SiteHeader() {
   const { hidden, scrolled } = useScrollDirection();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  // null = not yet known (SSR renders the guest links — no hydration mismatch).
+  const [authed, setAuthed] = useState<boolean | null>(null);
+
+  // Track the shared cookie session so the header flips to the buyer
+  // portal link the moment the user signs in (or out) anywhere.
+  useEffect(() => {
+    const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const anon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+    if (!url || !anon) {
+      setAuthed(false);
+      return;
+    }
+    let mounted = true;
+    const supabase = createBrowserClient(url, anon);
+    supabase.auth.getSession().then(({ data }) => {
+      if (mounted) setAuthed(Boolean(data.session?.user));
+    });
+    const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
+      setAuthed(Boolean(session?.user));
+    });
+    return () => {
+      mounted = false;
+      sub.subscription.unsubscribe();
+    };
+  }, []);
 
   useEffect(() => {
     setMobileOpen(false);
@@ -142,19 +169,37 @@ export function SiteHeader() {
                 <Phone className="h-4.5 w-4.5" />
               </Link>
 
-              {/* Buyer account (Phase 02B) — storefront sign in / sign up */}
-              <Link
-                href="/account/login"
-                className="hidden h-10 items-center rounded-full px-3 text-[13px] font-semibold text-ink-600 transition hover:bg-ink-100 hover:text-ink-900 sm:flex"
-              >
-                Log in
-              </Link>
-              <Link
-                href="/account/signup"
-                className="hidden h-10 items-center rounded-full border border-ink-900/15 bg-white px-4 text-[13px] font-semibold text-ink-900 transition hover:border-brand-500 hover:text-brand-800 md:flex"
-              >
-                Sign up
-              </Link>
+              {/* Buyer account — guest gets sign in / sign up; a signed-in
+                  buyer gets a direct link into their portal. */}
+              {authed === true ? (
+                <Link
+                  href="/account"
+                  className={cn(
+                    "hidden h-10 items-center gap-2 rounded-full px-3.5 text-[13px] font-semibold transition sm:flex",
+                    pathname.startsWith("/account")
+                      ? "bg-brand-50 text-brand-800 ring-1 ring-brand-200"
+                      : "text-ink-600 hover:bg-ink-100 hover:text-ink-900",
+                  )}
+                >
+                  <User className="h-4 w-4" />
+                  My account
+                </Link>
+              ) : (
+                <>
+                  <Link
+                    href="/account/login"
+                    className="hidden h-10 items-center rounded-full px-3 text-[13px] font-semibold text-ink-600 transition hover:bg-ink-100 hover:text-ink-900 sm:flex"
+                  >
+                    Log in
+                  </Link>
+                  <Link
+                    href="/account/signup"
+                    className="hidden h-10 items-center rounded-full border border-ink-900/15 bg-white px-4 text-[13px] font-semibold text-ink-900 transition hover:border-brand-500 hover:text-brand-800 md:flex"
+                  >
+                    Sign up
+                  </Link>
+                </>
+              )}
 
               <button
                 type="button"
@@ -234,21 +279,47 @@ export function SiteHeader() {
                     </Link>
                   ))}
                 </nav>
-                {/* Buyer account (Phase 02B) */}
-                <div className="flex gap-2 px-4 pb-1">
-                  <Link
-                    href="/account/login"
-                    className="flex h-11 flex-1 items-center justify-center rounded-full border border-ink-200 text-sm font-semibold text-ink-700 transition hover:border-ink-300 hover:text-ink-900"
-                  >
-                    Log in
-                  </Link>
-                  <Link
-                    href="/account/signup"
-                    className="flex h-11 flex-1 items-center justify-center rounded-full bg-brand-800 text-sm font-semibold text-white transition hover:bg-brand-700"
-                  >
-                    Sign up
-                  </Link>
-                </div>
+                {/* Buyer account — same guest/authed swap as the desktop bar */}
+                {authed === true ? (
+                  <div className="flex flex-col gap-2 px-4 pb-1">
+                    <Link
+                      href="/account"
+                      className="flex h-11 items-center justify-center gap-2 rounded-full bg-brand-800 text-sm font-semibold text-white transition hover:bg-brand-700"
+                    >
+                      <User className="h-4 w-4" />
+                      My account
+                    </Link>
+                    <div className="grid grid-cols-2 gap-2">
+                      <Link
+                        href="/account/orders"
+                        className="flex h-10 items-center justify-center rounded-full border border-ink-200 text-[13px] font-semibold text-ink-700 transition hover:border-brand-300 hover:text-brand-700"
+                      >
+                        Orders
+                      </Link>
+                      <Link
+                        href="/account/vehicles"
+                        className="flex h-10 items-center justify-center rounded-full border border-ink-200 text-[13px] font-semibold text-ink-700 transition hover:border-brand-300 hover:text-brand-700"
+                      >
+                        Vehicles
+                      </Link>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="flex gap-2 px-4 pb-1">
+                    <Link
+                      href="/account/login"
+                      className="flex h-11 flex-1 items-center justify-center rounded-full border border-ink-200 text-sm font-semibold text-ink-700 transition hover:border-ink-300 hover:text-ink-900"
+                    >
+                      Log in
+                    </Link>
+                    <Link
+                      href="/account/signup"
+                      className="flex h-11 flex-1 items-center justify-center rounded-full bg-brand-800 text-sm font-semibold text-white transition hover:bg-brand-700"
+                    >
+                      Sign up
+                    </Link>
+                  </div>
+                )}
                 <div className="mt-auto border-t border-border-subtle p-5">
                   <Badge tone="gold">Shop Smart. Drive Further.</Badge>
                   <p className="mt-3 text-xs leading-relaxed text-ink-500">
