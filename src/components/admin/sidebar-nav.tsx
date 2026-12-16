@@ -29,14 +29,14 @@ export type AdminNavItem = {
 export const ADMIN_NAV: AdminNavItem[] = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard, section: "Overview" },
   { href: "/admin/products", label: "Products", icon: Package, section: "Catalogue" },
-  { href: "/admin/orders", label: "Orders", icon: ShoppingCart, section: "Operations", pending: true },
+  { href: "/admin/orders", label: "Orders", icon: ShoppingCart, section: "Operations" },
   { href: "/admin/inventory", label: "Inventory", icon: Warehouse, section: "Operations", pending: true },
-  { href: "/admin/buyers", label: "Buyers", icon: BadgeCheck, section: "Operations", pending: true },
-  { href: "/admin/suppliers", label: "Suppliers", icon: Truck, section: "Operations", pending: true },
+  { href: "/admin/buyers", label: "Buyers", icon: BadgeCheck, section: "Operations" },
+  { href: "/admin/suppliers", label: "Suppliers", icon: Truck, section: "Operations" },
   { href: "/admin/pricing", label: "Pricing", icon: Tags, section: "Operations", pending: true },
   { href: "/admin/reports", label: "Reports", icon: BarChart3, section: "Intelligence", pending: true },
   { href: "/admin/audit-logs", label: "Audit logs", icon: ScrollText, section: "Intelligence" },
-  { href: "/admin/staff", label: "Staff", icon: Users, section: "Administration", pending: true },
+  { href: "/admin/staff", label: "Staff", icon: Users, section: "Administration" },
   { href: "/admin/settings", label: "Settings", icon: Settings, section: "Administration", pending: true },
 ];
 

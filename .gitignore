@@ -63,3 +63,6 @@ yarn-error.log*
 
 # non-tracked secrets (acceptance test credentials)
 .secrets/
+
+# visible test-login credentials file (user-requested; never commit)
+TEST-LOGINS.md

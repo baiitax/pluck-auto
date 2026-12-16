@@ -37,8 +37,8 @@ const QUICK_ACTIONS = [
     href: "/admin/suppliers",
     label: "Review suppliers",
     icon: Truck,
-    pending: true,
-    note: "Supplier module — Phase 02B",
+    pending: false,
+    note: "Supplier records & SKU mapping review",
   },
   {
     href: "/admin/inventory",
@@ -51,15 +51,15 @@ const QUICK_ACTIONS = [
     href: "/admin/orders",
     label: "View orders",
     icon: ShoppingCart,
-    pending: true,
-    note: "Order module — Phase 02B",
+    pending: false,
+    note: "Order queue & status transitions",
   },
   {
     href: "/admin/buyers",
     label: "Review buyer applications",
     icon: BadgeCheck,
-    pending: true,
-    note: "Buyer verification — Phase 02B",
+    pending: false,
+    note: "Buyer verification queue",
   },
 ];
 
@@ -413,7 +413,7 @@ export default async function AdminDashboardPage() {
           {renderActivity(data)}
           <Panel
             title="Quick actions"
-            description="Jump to an operational area. Modules marked Phase 02B are not yet implemented."
+            description="Jump to an operational area. Modules that are not yet implemented are marked Soon."
           >
             <ul className="space-y-2.5">
               {QUICK_ACTIONS.map((action) => (
