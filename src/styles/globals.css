@@ -168,6 +168,32 @@ h4 {
   );
 }
 
+/* Page-load preloader (see components/layout/page-preloader.tsx) --------- */
+@keyframes preloader-sweep {
+  0% {
+    transform: translateX(-110%);
+  }
+  100% {
+    transform: translateX(280%);
+  }
+}
+
+.preloader-sweep {
+  animation: preloader-sweep 1.15s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+/* Safety net: if JavaScript never runs, the curtain lifts itself so the
+   page can never stay trapped behind the preloader. */
+@keyframes preloader-safety-hide {
+  to {
+    visibility: hidden;
+  }
+}
+
+.page-preloader-safety {
+  animation: preloader-safety-hide 0s linear 4s forwards;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

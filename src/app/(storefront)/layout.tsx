@@ -1,4 +1,5 @@
 import { CartDrawer } from "@/components/cart/cart-drawer";
+import { PagePreloader } from "@/components/layout/page-preloader";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { VerificationFab, WhatsAppButton } from "@/components/layout/support-widgets";
 import { MobileBottomNav } from "@/components/navigation/mobile-bottom-nav";
@@ -20,6 +21,7 @@ export default function StorefrontLayout({
   return (
     <CartProvider>
       <ToastProvider>
+        <PagePreloader />
         <SiteHeader />
         <main id="main" className="min-h-[60vh]">
           {children}

@@ -180,7 +180,7 @@ Commercial e-commerce studio product photograph of a brand-new OEM **[Exact Part
 | 3 | JAC Motors | PLK-JAC-001…060 | 60 | ✅ committed `5076e71` |
 | 4 | Geely | PLK-GEY-001…060 | 60 | ✅ committed `2b138b9` |
 | 5 | GWM / Haval / Tank | PLK-GWM-001…060 | 60 | ✅ committed `28e83f2` |
-| 6 | Chery & Jetour | PLK-CHY-001…060 | 60 | ⏳ validated (uncommitted) |
+| 6 | Chery & Jetour | PLK-CHY-001…060 | 60 | ✅ committed `cce9566` |
 | **Total** | **11 nameplates across 6 batches** | | **360** | |
 
 Every SKU follows the mandated 7-column structure, the exact commercial prompt formula with the verbatim Pluck Automobile bottom-right watermark, and only the three approved camera views (45° Hero / top-down Knolling / elevated Macro).
