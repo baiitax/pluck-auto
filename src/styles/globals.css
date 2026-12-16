@@ -194,6 +194,60 @@ h4 {
   animation: preloader-safety-hide 0s linear 4s forwards;
 }
 
+/* Homepage hero: living gold headline, slow photo drift, load sheen ----- */
+@keyframes gold-shimmer {
+  0% {
+    background-position: 0% 50%;
+  }
+  100% {
+    background-position: 200% 50%;
+  }
+}
+
+.text-gold-shimmer {
+  background-image: linear-gradient(
+    100deg,
+    var(--color-gold-400) 0%,
+    var(--color-gold-200) 20%,
+    var(--color-gold-400) 40%,
+    var(--color-gold-500) 60%,
+    var(--color-gold-200) 80%,
+    var(--color-gold-400) 100%
+  );
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: gold-shimmer 7s linear infinite;
+}
+
+@keyframes hero-kenburns {
+  from {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  to {
+    transform: scale(1.08) translate3d(-1.5%, -1%, 0);
+  }
+}
+
+.hero-kenburns {
+  animation: hero-kenburns 26s ease-in-out infinite alternate;
+}
+
+/* One-shot light sweep across the photo shortly after load */
+@keyframes hero-sheen {
+  from {
+    transform: translateX(-140%) skewX(-16deg);
+  }
+  to {
+    transform: translateX(400%) skewX(-16deg);
+  }
+}
+
+.hero-sheen {
+  animation: hero-sheen 1.9s cubic-bezier(0.4, 0, 0.2, 1) 1.15s 1 both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
