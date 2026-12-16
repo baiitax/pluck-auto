@@ -10,6 +10,8 @@ import {
 } from "@/components/admin/data-states";
 import { guardPage } from "@/lib/admin/page-access";
 import { createAdminServerClient } from "@/lib/admin/auth";
+import { SupplierLoginForm } from "@/components/admin/supplier-login-form";
+import { StaffActiveToggle } from "@/components/admin/staff-active-toggle";
 
 export const metadata: Metadata = { title: "Staff" };
 
@@ -21,7 +23,10 @@ type StaffRow = {
   is_active: boolean;
   created_at: string;
   staff_role_assignments: { staff_roles: { name: string } | null }[] | null;
+  suppliers: { name: string } | null;
 };
+
+type SupplierOption = { id: string; name: string };
 
 function formatWhen(iso: string): string {
   try {
@@ -36,19 +41,21 @@ function formatWhen(iso: string): string {
 }
 
 /**
- * Staff roster (admin portal build-out, Batch 1) — read-only.
+ * Staff roster + supplier-login provisioning (staff.manage module).
  *
- * Reads run under the staff session (staff.read via staff_profiles_admin_
- * read). Role provisioning and activation controls are deliberately absent:
- * the database has no staff write policy yet, and this page will not offer
- * actions the data layer would silently refuse. Role assignment lands with
- * the staff.manage module (server-side only — never a public form).
+ * Reads run under the staff session (staff.read). The provisioning form and
+ * activation toggles render only for staff.manage holders and call server
+ * actions that re-check the permission server-side; the actual auth-user
+ * creation happens inside the self-guarded admin_provision_supplier()
+ * function (migration 0010) — no service-role key enters the application.
  */
 export default async function AdminStaffPage() {
   const access = await guardPage("staff.read");
   if (access.kind === "denied") {
     return <AccessDenied detail={access.detail} permission={access.permission} />;
   }
+
+  const canManage = access.kind === "ready" && access.staff.permissions.includes("staff.manage");
 
   const header = (
     <PageHeader
@@ -82,15 +89,20 @@ export default async function AdminStaffPage() {
   }
 
   try {
-    const { data, error } = await supabase
-      .from("staff_profiles")
-      .select(
-        // Explicit FK hint: staff_role_assignments references staff_profiles
-        // twice (staff_profile_id + assigned_by), so PostgREST refuses an
-        // unqualified embed with "more than one relationship".
-        "id, full_name, email, phone, is_active, created_at, staff_role_assignments!staff_role_assignments_staff_profile_id_fkey(staff_roles(name))",
-      )
-      .order("full_name");
+    const [{ data, error }, suppliersRes] = await Promise.all([
+      supabase
+        .from("staff_profiles")
+        .select(
+          // Explicit FK hint: staff_role_assignments references staff_profiles
+          // twice (staff_profile_id + assigned_by), so PostgREST refuses an
+          // unqualified embed with "more than one relationship".
+          "id, full_name, email, phone, is_active, created_at, suppliers:supplier_id(name), staff_role_assignments!staff_role_assignments_staff_profile_id_fkey(staff_roles(name))",
+        )
+        .order("full_name"),
+      supabase.from("suppliers").select("id, name").order("name"),
+    ]);
+    const supplierOptions =
+      ((suppliersRes.data ?? []) as unknown as SupplierOption[] | null) ?? [];
 
     if (error) {
       return (
@@ -103,6 +115,7 @@ export default async function AdminStaffPage() {
 
     const rows = ((data ?? []) as unknown as StaffRow[]).map((row) => ({
       ...row,
+      supplierName: row.suppliers?.name ?? null,
       roles: (row.staff_role_assignments ?? [])
         .map((a) => a.staff_roles?.name)
         .filter((n): n is string => Boolean(n))
@@ -114,9 +127,18 @@ export default async function AdminStaffPage() {
     return (
       <>
         {header}
+        {canManage && (
+          <Panel
+            title="Create supplier login"
+            description="Provisions the auth user, staff profile and SUPPLIER role in one step, linked to a supplier record. The supplier signs in at /admin/login and lands in the supplier portal."
+          >
+            <SupplierLoginForm suppliers={supplierOptions} />
+          </Panel>
+        )}
         <Panel
+          className={canManage ? "mt-6" : ""}
           title="Administration roster"
-          description={`${rows.length} staff member(s) · ${activeCount} active. Read-only in this release — role assignment and activation controls arrive with the staff.manage module.`}
+          description={`${rows.length} staff member(s) · ${activeCount} active. Supplier logins can be deactivated here — deactivation blocks both the admin panel and the supplier portal immediately.`}
         >
           {rows.length === 0 ? (
             <EmptyState
@@ -131,6 +153,7 @@ export default async function AdminStaffPage() {
                   <tr className="border-b border-border-subtle text-[11px] uppercase tracking-wider text-ink-400">
                     <th className="pb-3 pr-4 font-bold">Staff member</th>
                     <th className="pb-3 pr-4 font-bold">Contact</th>
+                    <th className="pb-3 pr-4 font-bold">Supplier</th>
                     <th className="pb-3 pr-4 font-bold">Roles</th>
                     <th className="pb-3 pr-4 font-bold">Status</th>
                     <th className="pb-3 font-bold">Provisioned</th>
@@ -145,6 +168,15 @@ export default async function AdminStaffPage() {
                       <td className="py-3.5 pr-4">
                         <p className="text-[12.5px] text-ink-700">{row.email}</p>
                         {row.phone && <p className="text-[12px] text-ink-500">{row.phone}</p>}
+                      </td>
+                      <td className="py-3.5 pr-4">
+                        {row.supplierName ? (
+                          <span className="text-[12.5px] font-semibold text-ink-800">
+                            {row.supplierName}
+                          </span>
+                        ) : (
+                          <span className="text-[12px] text-ink-400">—</span>
+                        )}
                       </td>
                       <td className="py-3.5 pr-4">
                         {row.roles.length === 0 ? (
@@ -163,9 +195,13 @@ export default async function AdminStaffPage() {
                         )}
                       </td>
                       <td className="py-3.5 pr-4">
-                        <StatusBadge tone={row.is_active ? "green" : "neutral"}>
-                          {row.is_active ? "active" : "inactive"}
-                        </StatusBadge>
+                        {canManage ? (
+                          <StaffActiveToggle staffId={row.id} isActive={row.is_active} />
+                        ) : (
+                          <StatusBadge tone={row.is_active ? "green" : "neutral"}>
+                            {row.is_active ? "active" : "inactive"}
+                          </StatusBadge>
+                        )}
                       </td>
                       <td className="whitespace-nowrap py-3.5 text-[12.5px] text-ink-500">
                         {formatWhen(row.created_at)}

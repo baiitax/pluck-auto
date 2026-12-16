@@ -194,3 +194,19 @@ export async function requirePermission(
   }
   return decision;
 }
+
+
+/**
+ * requireSupplier() — gate for the /admin/supplier portal.
+ * Same identity resolution as requireStaff(), then requires the SUPPLIER
+ * role (a role that carries no matrix permissions — supplier scoping is
+ * enforced by RLS policies keyed on current_supplier_id()).
+ */
+export async function requireSupplier(): Promise<AccessDecision> {
+  const decision = await requireStaff();
+  if (!decision.ok) return decision;
+  if (!decision.staff.roles.includes("SUPPLIER")) {
+    return { ok: false, reason: "forbidden", detail: "not_supplier" };
+  }
+  return decision;
+}

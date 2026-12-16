@@ -25,6 +25,13 @@ export default async function PanelLayout({
 
   if (decision.ok) {
     const { staff } = decision;
+
+    // Supplier-only logins get the supplier portal, never the admin shell.
+    // (A user holding SUPPLIER plus an admin role keeps the admin view.)
+    if (staff.roles.includes("SUPPLIER") && staff.roles.length === 1) {
+      redirect("/admin/supplier");
+    }
+
     return (
       <AdminShell
         identity={{
