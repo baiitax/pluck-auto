@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Tags } from "lucide-react";
+import { CheckCircle2, Clock, Tags, Wallet } from "lucide-react";
 import {
   AccessDenied,
   DatabaseWarning,
@@ -33,9 +33,18 @@ function formatWhen(iso: string): string {
   }
 }
 
+function formatDate(iso: string): string {
+  try {
+    return new Date(iso).toLocaleDateString("en-NG", { day: "numeric", month: "short", year: "numeric" });
+  } catch {
+    return iso;
+  }
+}
+
 /**
  * Price ledger — submit append-only cost observations for own products and
  * review what has been recorded (RLS: supplier_price_history_supplier_*).
+ * Layout: sticky record form (left) + ledger (right) from lg up, stacked below.
  */
 export default async function SupplierPricesPage() {
   const ctx = await getSupplierContext();
@@ -116,62 +125,149 @@ export default async function SupplierPricesPage() {
   }));
 
   const history = (historyRes.data ?? []) as unknown as HistoryRow[];
+  const latest = history[0];
 
   return (
     <>
       {header}
 
-      <Panel
-        title="Record a price"
-        description="One observation per product event — the ledger keeps every entry for audit."
-      >
-        <PriceSubmitForm products={options} />
-      </Panel>
+      <div className="grid items-start gap-6 lg:grid-cols-[380px_minmax(0,1fr)]">
+        <Panel
+          title="Record a price"
+          description="One observation per product event — the ledger keeps every entry for audit."
+          className="lg:sticky lg:top-24"
+        >
+          <PriceSubmitForm products={options} />
+        </Panel>
 
-      <Panel
-        className="mt-6"
-        title="Ledger"
-        description={`${history.length} most recent observation(s) for ${ctx.supplier.name}.`}
-      >
-        {history.length === 0 ? (
-          <EmptyState
-            title="No observations yet"
-            description="Prices you record will appear here with the product and timestamp."
-            icon={<Tags className="h-6 w-6" />}
-          />
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[560px] text-left text-[13px]">
-              <thead>
-                <tr className="border-b border-border-subtle text-[11px] uppercase tracking-wider text-ink-400">
-                  <th className="pb-3 pr-4 font-bold">Product</th>
-                  <th className="pb-3 pr-4 font-bold">Your SKU</th>
-                  <th className="pb-3 pr-4 text-right font-bold">Unit cost</th>
-                  <th className="pb-3 font-bold">Observed</th>
-                </tr>
-              </thead>
-              <tbody>
+        <Panel
+          title="Ledger"
+          description={`Most recent observations for ${ctx.supplier.name}.`}
+          action={
+            <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-border-subtle bg-surface-warm px-2.5 py-1 text-[11px] font-bold text-ink-600">
+              <Tags aria-hidden className="h-3 w-3" />
+              {history.length} entr{history.length === 1 ? "y" : "ies"}
+            </span>
+          }
+        >
+          {history.length === 0 ? (
+            <EmptyState
+              title="No observations yet"
+              description="Prices you record will appear here with the product and timestamp."
+              icon={<Tags className="h-5 w-5" />}
+            />
+          ) : (
+            <>
+              <div className="mb-4 grid grid-cols-2 gap-3">
+                <div className="flex items-center gap-2.5 rounded-xl border border-border-subtle bg-surface-warm px-3.5 py-3">
+                  <span
+                    aria-hidden
+                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white text-ink-500 ring-1 ring-border-subtle"
+                  >
+                    <Wallet className="h-4 w-4" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="truncate font-display text-[15px] font-extrabold leading-none text-ink-950">
+                      {money(latest.price_ngn)}
+                    </p>
+                    <p className="mt-1 text-[10.5px] font-bold uppercase tracking-wider text-ink-400">
+                      Latest cost
+                    </p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2.5 rounded-xl border border-border-subtle bg-surface-warm px-3.5 py-3">
+                  <span
+                    aria-hidden
+                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white text-ink-500 ring-1 ring-border-subtle"
+                  >
+                    <Clock className="h-4 w-4" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="truncate font-display text-[15px] font-extrabold leading-none text-ink-950">
+                      {formatDate(latest.observed_at)}
+                    </p>
+                    <p className="mt-1 text-[10.5px] font-bold uppercase tracking-wider text-ink-400">
+                      Last recorded
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Desktop: table */}
+              <div className="hidden overflow-x-auto md:block">
+                <table className="w-full min-w-[520px] text-left text-[13px]">
+                  <thead>
+                    <tr className="border-b border-border-subtle text-[11px] uppercase tracking-wider text-ink-400">
+                      <th className="pb-3 pr-4 font-bold">Product</th>
+                      <th className="pb-3 pr-4 text-right font-bold">Unit cost</th>
+                      <th className="pb-3 font-bold">Observed</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {history.map((row) => (
+                      <tr
+                        key={row.id}
+                        className="border-b border-border-subtle transition-colors last:border-0 hover:bg-ink-50/70"
+                      >
+                        <td className="py-3.5 pr-4">
+                          <p className="font-semibold text-ink-900">
+                            {row.supplier_products?.supplier_product_name ?? "Product"}
+                          </p>
+                          <p className="mt-0.5 font-mono text-[11.5px] text-ink-500">
+                            {row.supplier_products?.supplier_sku ?? "—"}
+                          </p>
+                        </td>
+                        <td className="py-3.5 pr-4 text-right">
+                          <span className="font-display text-[14px] font-extrabold tabular-nums text-ink-950">
+                            {money(row.price_ngn)}
+                          </span>
+                        </td>
+                        <td className="whitespace-nowrap py-3.5 text-ink-500">
+                          {formatWhen(row.observed_at)}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              {/* Mobile: cards */}
+              <div className="space-y-3 md:hidden">
                 {history.map((row) => (
-                  <tr key={row.id} className="border-b border-border-subtle last:border-0">
-                    <td className="py-3 pr-4 font-medium text-ink-900">
-                      {row.supplier_products?.supplier_product_name ?? "Product"}
-                    </td>
-                    <td className="py-3 pr-4 font-mono text-[12.5px] text-ink-600">
-                      {row.supplier_products?.supplier_sku ?? "—"}
-                    </td>
-                    <td className="py-3 pr-4 text-right font-bold text-ink-950">
-                      {money(row.price_ngn)}
-                    </td>
-                    <td className="whitespace-nowrap py-3 text-ink-500">
-                      {formatWhen(row.observed_at)}
-                    </td>
-                  </tr>
+                  <article
+                    key={row.id}
+                    className="rounded-xl border border-border-subtle bg-white p-4"
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <p className="font-semibold leading-snug text-ink-900">
+                        {row.supplier_products?.supplier_product_name ?? "Product"}
+                      </p>
+                      <p className="shrink-0 font-display text-[15px] font-extrabold tabular-nums text-ink-950">
+                        {money(row.price_ngn)}
+                      </p>
+                    </div>
+                    <div className="mt-2.5 flex items-center justify-between gap-3 border-t border-border-subtle pt-2.5">
+                      <span className="font-mono text-[11.5px] text-ink-500">
+                        {row.supplier_products?.supplier_sku ?? "—"}
+                      </span>
+                      <span className="flex items-center gap-1 text-[11.5px] text-ink-400">
+                        <CheckCircle2 aria-hidden className="h-3 w-3" />
+                        {formatWhen(row.observed_at)}
+                      </span>
+                    </div>
+                  </article>
                 ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </Panel>
+              </div>
+
+              <p className="mt-4 text-[11.5px] font-semibold text-ink-400">
+                Showing the {history.length} most recent observation
+                {history.length === 1 ? "" : "s"} — the full history stays in the
+                procurement ledger.
+              </p>
+            </>
+          )}
+        </Panel>
+      </div>
     </>
   );
 }
