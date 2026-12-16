@@ -9,6 +9,7 @@ import {
 import { PageHeader } from "@/components/admin/page-header";
 import {
   ProductCatalogue,
+  type CatalogueOption,
   type ProductCatalogueRow,
 } from "@/components/admin/product-catalogue";
 import { createAdminServerClient } from "@/lib/admin/auth";
@@ -57,31 +58,43 @@ export default async function SupplierProductsPage() {
     );
   }
 
-  const { data, error } = await supabase
-    .from("supplier_products")
-    .select(
-      "id, supplier_sku, supplier_product_name, supplier_part_number, review_status, updated_at, products(name, part_number)",
-    )
-    .eq("supplier_id", ctx.supplier.id)
-    .order("review_status", { ascending: true })
-    .order("updated_at", { ascending: false })
-    .limit(500);
+  const [productsRes, catalogueRes] = await Promise.all([
+    supabase
+      .from("supplier_products")
+      .select(
+        "id, supplier_sku, supplier_product_name, supplier_part_number, review_status, updated_at, canonical_product_id, products(name, part_number)",
+      )
+      .eq("supplier_id", ctx.supplier.id)
+      .order("review_status", { ascending: true })
+      .order("updated_at", { ascending: false })
+      .limit(500),
+    supabase
+      .from("products")
+      .select("id, name, part_number")
+      .neq("publication_status", "draft")
+      .order("name")
+      .limit(500),
+  ]);
 
-  if (error) {
+  if (productsRes.error || catalogueRes.error) {
     return (
       <>
         {header}
-        <ErrorState message={error.message} onRetryHref="/admin/supplier/products" />
+        <ErrorState
+          message={productsRes.error?.message ?? catalogueRes.error?.message ?? "Query failed."}
+          onRetryHref="/admin/supplier/products"
+        />
       </>
     );
   }
 
-  const rows = (data ?? []) as unknown as ProductCatalogueRow[];
+  const rows = (productsRes.data ?? []) as unknown as ProductCatalogueRow[];
+  const catalogue = (catalogueRes.data ?? []) as unknown as CatalogueOption[];
 
   return (
     <>
       {header}
-      <ProductCatalogue rows={rows} supplierName={ctx.supplier.name} />
+      <ProductCatalogue rows={rows} supplierName={ctx.supplier.name} catalogue={catalogue} />
     </>
   );
 }

@@ -2,10 +2,15 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import {
   AlertTriangle,
+  ArrowRight,
   Boxes,
   Clock3,
   PackageCheck,
+  Pencil,
+  Percent,
+  Plus,
   Tags,
+  TrendingUp,
   Warehouse,
 } from "lucide-react";
 import {
@@ -26,12 +31,14 @@ type ProductRow = {
   supplier_sku: string;
   supplier_product_name: string;
   review_status: string;
+  updated_at: string;
 };
 
 type PriceRow = {
   id: string;
   price_ngn: number;
   observed_at: string;
+  supplier_product_id: string;
   supplier_products: { supplier_sku: string; supplier_product_name: string } | null;
 };
 
@@ -73,6 +80,26 @@ export default async function SupplierDashboardPage() {
           ? `Catalogue mappings and cost observations for ${ctx.supplier.name} — everything on this page is scoped to your supplier record.`
           : "Your login is active but no supplier record is linked to it yet."
       }
+      actions={
+        ctx.supplier ? (
+          <div className="flex flex-wrap items-center gap-2">
+            <Link
+              href="/admin/supplier/products"
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-ink-200 bg-white px-3.5 text-[12.5px] font-bold text-ink-700 transition hover:border-ink-300 hover:bg-ink-50"
+            >
+              <Pencil aria-hidden className="h-3.5 w-3.5" />
+              Manage products
+            </Link>
+            <Link
+              href="/admin/supplier/prices"
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-brand-800 px-3.5 text-[12.5px] font-bold text-white transition hover:bg-brand-700"
+            >
+              <Plus aria-hidden className="h-3.5 w-3.5" />
+              Record price
+            </Link>
+          </div>
+        ) : undefined
+      }
     />
   );
 
@@ -101,17 +128,17 @@ export default async function SupplierDashboardPage() {
 
   const supplierId = ctx.supplier.id;
 
-  const [productsRes, recentPricesRes, priceCountRes] = await Promise.all([
+  const [productsRes, recentPricesRes, priceCountRes, priceStatsRes] = await Promise.all([
     supabase
       .from("supplier_products")
-      .select("id, supplier_sku, supplier_product_name, review_status")
+      .select("id, supplier_sku, supplier_product_name, review_status, updated_at")
       .eq("supplier_id", supplierId)
       .order("updated_at", { ascending: false })
       .limit(500),
     supabase
       .from("supplier_price_history")
       .select(
-        "id, price_ngn, observed_at, supplier_products!inner(supplier_sku, supplier_product_name, supplier_id)",
+        "id, price_ngn, observed_at, supplier_product_id, supplier_products!inner(supplier_sku, supplier_product_name, supplier_id)",
       )
       .eq("supplier_products.supplier_id", supplierId)
       .order("observed_at", { ascending: false })
@@ -120,15 +147,23 @@ export default async function SupplierDashboardPage() {
       .from("supplier_price_history")
       .select("id", { count: "exact", head: true })
       .eq("supplier_products.supplier_id", supplierId),
+    supabase
+      .from("supplier_price_history")
+      .select("price_ngn, supplier_product_id, supplier_products!inner(supplier_id)")
+      .eq("supplier_products.supplier_id", supplierId)
+      .limit(500),
   ]);
 
-  if (productsRes.error || recentPricesRes.error) {
+  if (productsRes.error || recentPricesRes.error || priceStatsRes.error) {
     return (
       <>
         {header}
         <ErrorState
           message={
-            productsRes.error?.message ?? recentPricesRes.error?.message ?? "Query failed."
+            productsRes.error?.message ??
+            recentPricesRes.error?.message ??
+            priceStatsRes.error?.message ??
+            "Query failed."
           }
           onRetryHref="/admin/supplier"
         />
@@ -139,6 +174,10 @@ export default async function SupplierDashboardPage() {
   const products = (productsRes.data ?? []) as unknown as ProductRow[];
   const recentPrices = (recentPricesRes.data ?? []) as unknown as PriceRow[];
   const priceCount = priceCountRes.count ?? 0;
+  const priceStats = (priceStatsRes.data ?? []) as unknown as Pick<
+    PriceRow,
+    "price_ngn" | "supplier_product_id"
+  >[];
 
   const mapped = products.filter((p) => p.review_status === "mapped").length;
   const pending = products.filter((p) => p.review_status === "pending").length;
@@ -150,6 +189,35 @@ export default async function SupplierDashboardPage() {
     { label: "Pending review", value: pending, icon: Clock3, tile: "bg-gold-50 text-gold-700" },
     { label: "Price observations", value: priceCount, icon: Tags, tile: "bg-ink-100 text-ink-700" },
   ];
+
+  // Price insights (honest aggregates over the caller's own observations).
+  const prices = priceStats.map((r) => Number(r.price_ngn));
+  const avg = prices.length ? prices.reduce((a, b) => a + b, 0) / prices.length : null;
+  const min = prices.length ? Math.min(...prices) : null;
+  const max = prices.length ? Math.max(...prices) : null;
+  const covered = new Set(priceStats.map((r) => r.supplier_product_id)).size;
+  const coveragePct = products.length > 0 ? Math.round((covered / products.length) * 100) : 0;
+
+  // Merged activity feed: latest catalogue changes + latest price records.
+  type Activity = { key: string; kind: "product" | "price"; title: string; meta: string; at: string };
+  const activity: Activity[] = [
+    ...products.slice(0, 4).map((p) => ({
+      key: `p-${p.id}`,
+      kind: "product" as const,
+      title: p.supplier_product_name,
+      meta: `${p.supplier_sku} · ${p.review_status}`,
+      at: p.updated_at,
+    })),
+    ...recentPrices.slice(0, 4).map((r) => ({
+      key: `r-${r.id}`,
+      kind: "price" as const,
+      title: `${money(r.price_ngn)} · ${r.supplier_products?.supplier_product_name ?? "Product"}`,
+      meta: `price recorded · ${r.supplier_products?.supplier_sku ?? ""}`,
+      at: r.observed_at,
+    })),
+  ]
+    .sort((a, b) => +new Date(b.at) - +new Date(a.at))
+    .slice(0, 6);
 
   return (
     <>
@@ -179,8 +247,8 @@ export default async function SupplierDashboardPage() {
           {products.length === 0 ? (
             <EmptyState
               title="No catalogue rows yet"
-              description="Your supplier SKUs will appear here once the procurement team imports them."
-              icon={<Boxes className="h-6 w-6" />}
+              description="Add your first SKU from the Products page — procurement imports and reviews every row."
+              icon={<Boxes className="h-5 w-5" />}
             />
           ) : (
             <ul className="space-y-3">
@@ -211,7 +279,7 @@ export default async function SupplierDashboardPage() {
             href="/admin/supplier/products"
             className="mt-4 inline-flex h-9 items-center rounded-full border border-ink-200 bg-white px-4 text-[12.5px] font-semibold text-ink-700 transition hover:border-brand-300 hover:text-brand-700"
           >
-            View all products
+            Manage products
           </Link>
         </Panel>
 
@@ -226,10 +294,10 @@ export default async function SupplierDashboardPage() {
             </p>
           ) : (
             <ul className="divide-y divide-border-subtle">
-              {recentPrices.map((row) => (
+              {recentPrices.slice(0, 5).map((row) => (
                 <li key={row.id} className="flex items-center justify-between gap-3 py-2.5 text-[13px]">
                   <div className="min-w-0">
-                    <p className="truncate font-semibold text-ink-900">
+                    <p className="line-clamp-1 font-semibold text-ink-900">
                       {row.supplier_products?.supplier_product_name ?? "Product"}
                     </p>
                     <p className="text-[11.5px] text-ink-500">
@@ -239,6 +307,86 @@ export default async function SupplierDashboardPage() {
                   <span className="shrink-0 font-bold text-ink-950">{money(row.price_ngn)}</span>
                 </li>
               ))}
+            </ul>
+          )}
+          <Link
+            href="/admin/supplier/prices"
+            className="mt-4 inline-flex items-center gap-1 text-[12.5px] font-bold text-brand-700 hover:underline"
+          >
+            Open price ledger <ArrowRight aria-hidden className="h-3.5 w-3.5" />
+          </Link>
+        </Panel>
+      </div>
+
+      <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_380px]">
+        <Panel title="Recent activity" description="Latest changes across your portal.">
+          {activity.length === 0 ? (
+            <p className="text-[13px] text-ink-500">
+              Activity appears once you add products or record prices.
+            </p>
+          ) : (
+            <ul className="divide-y divide-border-subtle">
+              {activity.map((item) => (
+                <li key={item.key} className="flex items-start gap-3 py-3">
+                  <span
+                    aria-hidden
+                    className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${
+                      item.kind === "price"
+                        ? "bg-brand-50 text-brand-700"
+                        : "bg-gold-50 text-gold-700"
+                    }`}
+                  >
+                    {item.kind === "price" ? (
+                      <Tags className="h-4 w-4" />
+                    ) : (
+                      <Pencil className="h-4 w-4" />
+                    )}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="line-clamp-1 text-[13px] font-semibold text-ink-900">
+                      {item.title}
+                    </p>
+                    <p className="text-[11.5px] text-ink-500">{item.meta}</p>
+                  </div>
+                  <span className="shrink-0 whitespace-nowrap text-[11.5px] text-ink-400">
+                    {formatWhen(item.at)}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Panel>
+
+        <Panel title="Price insights" description="Aggregates over your own observations.">
+          {prices.length === 0 ? (
+            <p className="text-[13px] text-ink-500">
+              Insights appear once you record your first price.
+            </p>
+          ) : (
+            <ul className="space-y-3">
+              <li className="flex items-center justify-between rounded-lg bg-ink-50 px-4 py-3 text-[13px]">
+                <span className="flex items-center gap-2 font-semibold text-ink-700">
+                  <TrendingUp aria-hidden className="h-4 w-4 text-ink-400" /> Average cost
+                </span>
+                <strong className="text-ink-950">{money(avg)}</strong>
+              </li>
+              <li className="flex items-center justify-between rounded-lg bg-ink-50 px-4 py-3 text-[13px]">
+                <span className="font-semibold text-ink-700">Range</span>
+                <strong className="text-ink-950">
+                  {money(min)} – {money(max)}
+                </strong>
+              </li>
+              <li className="flex items-center justify-between rounded-lg bg-ink-50 px-4 py-3 text-[13px]">
+                <span className="flex items-center gap-2 font-semibold text-ink-700">
+                  <Percent aria-hidden className="h-4 w-4 text-ink-400" /> Price coverage
+                </span>
+                <strong className="text-ink-950">
+                  {coveragePct}%{" "}
+                  <span className="font-medium text-ink-500">
+                    ({covered}/{products.length})
+                  </span>
+                </strong>
+              </li>
             </ul>
           )}
         </Panel>

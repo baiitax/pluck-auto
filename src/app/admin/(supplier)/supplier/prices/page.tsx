@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { CheckCircle2, Clock, Tags, Wallet } from "lucide-react";
+import { CheckCircle2, Clock, Percent, Tags, TrendingUp, Wallet } from "lucide-react";
 import {
   AccessDenied,
   DatabaseWarning,
@@ -7,6 +7,7 @@ import {
   ErrorState,
 } from "@/components/admin/data-states";
 import { PageHeader } from "@/components/admin/page-header";
+import { PriceLedgerExport } from "@/components/admin/export-csv";
 import { Panel } from "@/components/admin/panels";
 import { PriceSubmitForm, type PriceProductOption } from "@/components/admin/price-submit-form";
 import { createAdminServerClient } from "@/lib/admin/auth";
@@ -18,6 +19,7 @@ type HistoryRow = {
   id: string;
   price_ngn: number;
   observed_at: string;
+  supplier_product_id: string;
   supplier_products: { supplier_sku: string; supplier_product_name: string } | null;
 };
 
@@ -96,11 +98,11 @@ export default async function SupplierPricesPage() {
     supabase
       .from("supplier_price_history")
       .select(
-        "id, price_ngn, observed_at, supplier_products!inner(supplier_sku, supplier_product_name, supplier_id)",
+        "id, price_ngn, observed_at, supplier_product_id, supplier_products!inner(supplier_sku, supplier_product_name, supplier_id)",
       )
       .eq("supplier_products.supplier_id", ctx.supplier.id)
       .order("observed_at", { ascending: false })
-      .limit(50),
+      .limit(500),
   ]);
 
   if (productsRes.error || historyRes.error) {
@@ -126,6 +128,14 @@ export default async function SupplierPricesPage() {
 
   const history = (historyRes.data ?? []) as unknown as HistoryRow[];
   const latest = history[0];
+  const shown = history.slice(0, 50);
+  const prices = history.map((r) => Number(r.price_ngn));
+  const avg = prices.length ? prices.reduce((a, b) => a + b, 0) / prices.length : null;
+  const min = prices.length ? Math.min(...prices) : null;
+  const max = prices.length ? Math.max(...prices) : null;
+  const covered = new Set(history.map((r) => r.supplier_product_id)).size;
+  const totalProducts = options.length;
+  const coveragePct = totalProducts > 0 ? Math.round((covered / totalProducts) * 100) : 0;
 
   return (
     <>
@@ -144,10 +154,13 @@ export default async function SupplierPricesPage() {
           title="Ledger"
           description={`Most recent observations for ${ctx.supplier.name}.`}
           action={
-            <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-border-subtle bg-surface-warm px-2.5 py-1 text-[11px] font-bold text-ink-600">
-              <Tags aria-hidden className="h-3 w-3" />
-              {history.length} entr{history.length === 1 ? "y" : "ies"}
-            </span>
+            <div className="flex items-center gap-2">
+              <PriceLedgerExport rows={history} supplierName={ctx.supplier.name} />
+              <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-border-subtle bg-surface-warm px-2.5 py-1 text-[11px] font-bold text-ink-600">
+                <Tags aria-hidden className="h-3 w-3" />
+                {history.length} entr{history.length === 1 ? "y" : "ies"}
+              </span>
+            </div>
           }
         >
           {history.length === 0 ? (
@@ -158,7 +171,7 @@ export default async function SupplierPricesPage() {
             />
           ) : (
             <>
-              <div className="mb-4 grid grid-cols-2 gap-3">
+              <div className="mb-4 grid grid-cols-2 gap-3 xl:grid-cols-4">
                 <div className="flex items-center gap-2.5 rounded-xl border border-border-subtle bg-surface-warm px-3.5 py-3">
                   <span
                     aria-hidden
@@ -191,6 +204,38 @@ export default async function SupplierPricesPage() {
                     </p>
                   </div>
                 </div>
+                <div className="flex items-center gap-2.5 rounded-xl border border-border-subtle bg-surface-warm px-3.5 py-3">
+                  <span
+                    aria-hidden
+                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white text-ink-500 ring-1 ring-border-subtle"
+                  >
+                    <TrendingUp className="h-4 w-4" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="truncate font-display text-[15px] font-extrabold leading-none text-ink-950">
+                      {avg !== null ? money(avg) : "—"}
+                    </p>
+                    <p className="mt-1 text-[10.5px] font-bold uppercase tracking-wider text-ink-400">
+                      Avg · {min !== null ? money(min) : "—"}–{max !== null ? money(max) : "—"}
+                    </p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2.5 rounded-xl border border-border-subtle bg-surface-warm px-3.5 py-3">
+                  <span
+                    aria-hidden
+                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white text-ink-500 ring-1 ring-border-subtle"
+                  >
+                    <Percent className="h-4 w-4" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="truncate font-display text-[15px] font-extrabold leading-none text-ink-950">
+                      {coveragePct}%
+                    </p>
+                    <p className="mt-1 text-[10.5px] font-bold uppercase tracking-wider text-ink-400">
+                      Coverage · {covered}/{totalProducts} SKUs
+                    </p>
+                  </div>
+                </div>
               </div>
 
               {/* Desktop: table */}
@@ -204,7 +249,7 @@ export default async function SupplierPricesPage() {
                     </tr>
                   </thead>
                   <tbody>
-                    {history.map((row) => (
+                    {shown.map((row) => (
                       <tr
                         key={row.id}
                         className="border-b border-border-subtle transition-colors last:border-0 hover:bg-ink-50/70"
@@ -233,7 +278,7 @@ export default async function SupplierPricesPage() {
 
               {/* Mobile: cards */}
               <div className="space-y-3 md:hidden">
-                {history.map((row) => (
+                {shown.map((row) => (
                   <article
                     key={row.id}
                     className="rounded-xl border border-border-subtle bg-white p-4"
@@ -260,7 +305,7 @@ export default async function SupplierPricesPage() {
               </div>
 
               <p className="mt-4 text-[11.5px] font-semibold text-ink-400">
-                Showing the {history.length} most recent observation
+                Showing the {shown.length} most recent of {history.length} observation
                 {history.length === 1 ? "" : "s"} — the full history stays in the
                 procurement ledger.
               </p>
