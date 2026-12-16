@@ -30,14 +30,14 @@ export const ADMIN_NAV: AdminNavItem[] = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard, section: "Overview" },
   { href: "/admin/products", label: "Products", icon: Package, section: "Catalogue" },
   { href: "/admin/orders", label: "Orders", icon: ShoppingCart, section: "Operations" },
-  { href: "/admin/inventory", label: "Inventory", icon: Warehouse, section: "Operations", pending: true },
+  { href: "/admin/inventory", label: "Inventory", icon: Warehouse, section: "Operations" },
   { href: "/admin/buyers", label: "Buyers", icon: BadgeCheck, section: "Operations" },
   { href: "/admin/suppliers", label: "Suppliers", icon: Truck, section: "Operations" },
-  { href: "/admin/pricing", label: "Pricing", icon: Tags, section: "Operations", pending: true },
-  { href: "/admin/reports", label: "Reports", icon: BarChart3, section: "Intelligence", pending: true },
+  { href: "/admin/pricing", label: "Pricing", icon: Tags, section: "Operations" },
+  { href: "/admin/reports", label: "Reports", icon: BarChart3, section: "Intelligence" },
   { href: "/admin/audit-logs", label: "Audit logs", icon: ScrollText, section: "Intelligence" },
   { href: "/admin/staff", label: "Staff", icon: Users, section: "Administration" },
-  { href: "/admin/settings", label: "Settings", icon: Settings, section: "Administration", pending: true },
+  { href: "/admin/settings", label: "Settings", icon: Settings, section: "Administration" },
 ];
 
 type SidebarContentProps = {
@@ -121,8 +121,9 @@ export function SidebarContent({ onNavigate, collapsed = false }: SidebarContent
       <div className={`border-t border-ink-800/80 px-5 py-4 ${collapsed ? "px-2" : ""}`}>
         {!collapsed && (
           <p className="text-[11px] leading-relaxed text-ink-500">
-            Phase 02A — administration foundation. Operational modules arrive in
-            subsequent phases.
+            Administration — catalogue, commerce, operations and intelligence
+            modules are live. Writes are permission-gated and audited by the
+            database.
           </p>
         )}
       </div>

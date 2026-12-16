@@ -15,6 +15,8 @@ import {
   type FitmentRow,
   type IdentifierRow,
   type InventoryRow,
+  type ModuleStates,
+  type ModuleValue,
   type ProductRow,
   type StaffRow,
   type SupplierProductRow,
@@ -54,6 +56,9 @@ export type DashboardData =
 export type DashboardGates = {
   canReadStaff: boolean;
   canReadAudit: boolean;
+  canReadOrders: boolean;
+  canReadBuyers: boolean;
+  canReadInventory: boolean;
 };
 
 export type SupplierPanelEntry = {
@@ -65,13 +70,6 @@ export type SupplierPanelEntry = {
   lastObservedAt: string | null;
   integrationStatus: string;
 };
-
-/** Phase 02A: no module counts exist yet — explicit marker, never a zero. */
-const MODULES_NOT_CONFIGURED = {
-  b2bOrders: "not_configured",
-  buyerApplications: "not_configured",
-  inventoryAlerts: "not_configured",
-} as const;
 
 export async function getDashboardData(gates: DashboardGates): Promise<DashboardData> {
   if (!isSupabaseAuthConfigured()) return { source: "unconfigured" };
@@ -88,6 +86,8 @@ export async function getDashboardData(gates: DashboardGates): Promise<Dashboard
       suppliersRes,
       staffRes,
       inventoryRes,
+      ordersCountRes,
+      buyersPendingRes,
       auditRes,
     ] = await Promise.all([
       supabase
@@ -110,6 +110,17 @@ export async function getDashboardData(gates: DashboardGates): Promise<Dashboard
       // Only queried when the staff member holds inventory.read (RLS would
       // otherwise return an error/empty — surface honestly either way).
       supabase.from("inventory_balances").select("status, quantity"),
+      gates.canReadOrders
+        ? supabase
+            .from("orders")
+            .select("id", { count: "exact", head: true })
+        : Promise.resolve({ data: null, error: null, count: null, status: 200, statusText: "OK" }),
+      gates.canReadBuyers
+        ? supabase
+            .from("customer_profiles")
+            .select("id", { count: "exact", head: true })
+            .eq("verification_status", "pending")
+        : Promise.resolve({ data: null, error: null, count: null, status: 200, statusText: "OK" }),
       gates.canReadAudit
         ? supabase
             .from("audit_logs")
@@ -127,6 +138,8 @@ export async function getDashboardData(gates: DashboardGates): Promise<Dashboard
       suppliersRes.error ??
       staffRes.error ??
       inventoryRes.error ??
+      ordersCountRes.error ??
+      buyersPendingRes.error ??
       auditRes.error;
 
     if (firstError) {
@@ -146,6 +159,22 @@ export async function getDashboardData(gates: DashboardGates): Promise<Dashboard
       ? ((auditRes.data ?? []) as AuditEventRow[])
       : [];
 
+    // Module KPIs: real counts when the caller holds the gating
+    // permission, "restricted" when they do not, "not_configured" never —
+    // all three modules shipped with the admin portal build-out.
+    const inventoryAlerts: ModuleValue = gates.canReadInventory
+      ? inventory.filter((r) => r.status === "low_stock" || r.status === "out_of_stock").length
+      : "restricted";
+    const modules: ModuleStates = {
+      b2bOrders: gates.canReadOrders
+        ? (ordersCountRes.count ?? 0)
+        : "restricted",
+      buyerApplications: gates.canReadBuyers
+        ? (buyersPendingRes.count ?? 0)
+        : "restricted",
+      inventoryAlerts,
+    };
+
     const metrics = computeDashboardMetrics({
       products,
       identifiers,
@@ -154,7 +183,7 @@ export async function getDashboardData(gates: DashboardGates): Promise<Dashboard
       suppliers,
       staff,
       inventory,
-      modules: MODULES_NOT_CONFIGURED,
+      modules,
     });
 
     // Supplier panel — single pass, no N+1 queries.

@@ -49,12 +49,14 @@ export type InventoryRow = {
 };
 
 /**
- * Per-module KPI value: an actual record count, or the explicit marker that
- * the module does not exist yet. "not_configured" is never rendered as 0.
+ * Per-module KPI value: an actual record count, the explicit marker that
+ * the module does not exist yet, or "restricted" when the signed-in staff
+ * member lacks the permission that gates the underlying query. Neither
+ * marker is ever rendered as 0.
  */
-export type ModuleValue = number | "not_configured";
+export type ModuleValue = number | "not_configured" | "restricted";
 
-/** Modules that do not exist yet in Phase 02A. */
+/** Module KPI states — configured counts vs honest markers. */
 export type ModuleStates = {
   b2bOrders: ModuleValue;
   buyerApplications: ModuleValue;

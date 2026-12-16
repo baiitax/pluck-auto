@@ -44,8 +44,8 @@ const QUICK_ACTIONS = [
     href: "/admin/inventory",
     label: "Manage inventory",
     icon: Boxes,
-    pending: true,
-    note: "Inventory module — Phase 02B",
+    pending: false,
+    note: "Stock balances & adjustments",
   },
   {
     href: "/admin/orders",
@@ -109,7 +109,17 @@ function renderKpis(data: DashboardData | null) {
 
   const { kpis } = data.metrics;
   const toCard = (value: number | string) =>
-    value === "not_configured" ? "Not configured" : value;
+    value === "not_configured"
+      ? "Not configured"
+      : value === "restricted"
+        ? "Restricted"
+        : value;
+  const moduleHint = (value: number | string, live: string) =>
+    value === "restricted"
+      ? "Requires the module's read permission"
+      : value === "not_configured"
+        ? "Module not built"
+        : live;
 
   return (
     <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -146,17 +156,17 @@ function renderKpis(data: DashboardData | null) {
       <KpiCard
         label="Total B2B orders"
         value={toCard(kpis.b2bOrders)}
-        hint="B2B ordering module — Phase 02B"
+        hint={moduleHint(kpis.b2bOrders, "Rows in the orders table")}
       />
       <KpiCard
         label="Pending buyer applications"
         value={toCard(kpis.buyerApplications)}
-        hint="Buyer verification module — Phase 02B"
+        hint={moduleHint(kpis.buyerApplications, "Awaiting a verification decision")}
       />
       <KpiCard
         label="Inventory alerts"
         value={toCard(kpis.inventoryAlerts)}
-        hint="Inventory module — Phase 02B"
+        hint={moduleHint(kpis.inventoryAlerts, "Low or out-of-stock balances")}
       />
     </div>
   );
@@ -360,6 +370,9 @@ export default async function AdminDashboardPage() {
   const data = await getDashboardData({
     canReadStaff: access.staff.permissions.includes("staff.read"),
     canReadAudit: access.staff.permissions.includes("audit.read"),
+    canReadOrders: access.staff.permissions.includes("orders.read"),
+    canReadBuyers: access.staff.permissions.includes("buyers.read"),
+    canReadInventory: access.staff.permissions.includes("inventory.read"),
   });
 
   if (data.source === "unconfigured") {

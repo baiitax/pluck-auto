@@ -129,6 +129,19 @@ test("unimplemented modules are marked 'not_configured', never as zero", () => {
   assert.equal(typeof m.kpis.b2bOrders, "string");
 });
 
+test("restricted module values pass through as their own marker", () => {
+  const m = computeDashboardMetrics({
+    ...fixture,
+    modules: { b2bOrders: "restricted", buyerApplications: 5, inventoryAlerts: "restricted" },
+  });
+  assert.equal(m.kpis.b2bOrders, "restricted");
+  assert.equal(m.kpis.buyerApplications, 5);
+  assert.equal(m.kpis.inventoryAlerts, "restricted");
+  // distinct from both a count and the not-configured marker
+  assert.notEqual(m.kpis.b2bOrders, 0 as unknown as string);
+  assert.notEqual(m.kpis.b2bOrders, "not_configured");
+});
+
 test("configured module values pass through as real numbers (including 0)", () => {
   const m = computeDashboardMetrics({
     ...fixture,
